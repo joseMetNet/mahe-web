@@ -42,7 +42,7 @@
       b.classList.toggle('on', q > 0);
       b.textContent = q > 0 ? 'En tu selección · ' + q : 'Agregar a mi selección';
     });
-    var box = $('.js-items'); box.innerHTML = '';
+    var box = $('.js-items'); box.replaceChildren();
     ids.forEach(function (id) {
       var p = P[id], q = sel[id];
       var d = document.createElement('div'); d.className = 'item';

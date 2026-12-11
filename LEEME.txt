@@ -10,8 +10,11 @@ CÓMO PUBLICARLO
 ANTES DE PUBLICAR, REEMPLACE
 - "TU-DOMINIO" por el dominio real (ej. www.floristeriamahe.com) en:
   index.html, politica-de-datos.html, 404.html, robots.txt y sitemap.xml.
-- Google Analytics: en el <head> de index.html y politica-de-datos.html,
-  cambie G-XXXXXXXXXX por el ID de medición y quite los comentarios <!-- -->.
+- Google Analytics: abra js/analytics.js y escriba el ID de medición en
+  GA_ID (ej. 'G-ABC123XYZ'). Mientras esté vacío, no se carga Analytics.
+- En Vercel, vercel.json define los encabezados de seguridad y la caché.
+  Si se agrega un servicio externo (mapa, chat, píxel), hay que permitirlo
+  en la política de seguridad (Content-Security-Policy) de vercel.json.
 - Cuando el certificado SSL esté activo, quite los "#" de las 3 líneas de
   "Forzar HTTPS" en .htaccess.
 - Política de datos: es un borrador; revísela con MAHE y complete la fecha.

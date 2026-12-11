@@ -13,16 +13,13 @@
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/dmsans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/estilos.css">
-<!-- Google Analytics: reemplace G-XXXXXXXXXX por el ID de medición y quite los comentarios
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XXXXXXXXXX');</script>
--->
+<script src="js/analytics.js" defer></script>
 </head>
 <body class="legal">
-<header class="header wrap"><a href="index.html"><img src="img/logo-mahe.png" alt="MAHE Floristería" class="logo" width="84" height="58"></a><a href="index.html" class="btn-outline">Volver al inicio</a></header>
+<header class="header wrap"><a href="index.html"><picture><source srcset="img/logo-mahe-84.webp 1x, img/logo-mahe-168.webp 2x, img/logo-mahe-252.webp 3x" type="image/webp"><img src="img/logo-mahe-252.png" alt="MAHE Floristería" class="logo" width="84" height="58"></picture></a><a href="index.html" class="btn-outline">Volver al inicio</a></header>
 <main class="wrap section legal-txt">
 <h1>Política de tratamiento de datos personales</h1>
 <p class="small">Borrador para revisión de MAHE y su asesor legal antes de publicar.</p>
@@ -42,13 +39,13 @@
 </main>
 <footer id="contacto" class="footer">
 <div class="wrap footer-grid">
-<div><span class="footer-logo-wrap"><img src="img/logo-mahe-blanco.png" alt="MAHE" class="footer-logo" width="200" height="137"><span class="reg-w" aria-label="Marca registrada">®</span></span><p class="script">El arte de crear con flores.</p></div>
-<div><h4>Visítanos</h4><p>Av. Santander (Cra. 23) #51-62<br>Ed. Cerros del Carretero, Manizales<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Floristeria+Mahe+Manizales" target="_blank" rel="noopener">Cómo llegar</a></p></div>
-<div><h4>Horario</h4><p>Lunes a sábado<br>8:00 a. m. – 6:00 p. m.<br>Domingo cerrado</p></div>
-<div><h4>Contacto</h4><p><a href="https://wa.me/573103838597?text=Hola%20MAHE%2C%20vengo%20de%20la%20p%C3%A1gina%20web%20y%20quiero%20asesor%C3%ADa." target="_blank" rel="noopener">WhatsApp 310 383 8597</a><br><a href="https://www.instagram.com/floristeriamahe/" target="_blank" rel="noopener">@floristeriamahe</a><br><a href="mailto:Mahefloristeria@gmail.com">Mahefloristeria@gmail.com</a></p></div>
+<div><span class="footer-logo-wrap"><img src="img/logo-mahe-blanco.png" alt="MAHE" class="footer-logo" width="200" height="137"><span class="reg-w" aria-hidden="true">®</span></span><p class="script">El arte de crear con flores.</p></div>
+<div><h3 class="ft-h">Visítanos</h3><p>Av. Santander (Cra. 23) #51-62<br>Ed. Cerros del Carretero, Manizales<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Floristeria+Mahe+Manizales" target="_blank" rel="noopener">Cómo llegar</a></p></div>
+<div><h3 class="ft-h">Horario</h3><p>Lunes a sábado<br>8:00 a. m. – 6:00 p. m.<br>Domingo cerrado</p></div>
+<div><h3 class="ft-h">Contacto</h3><p><a href="https://wa.me/573103838597?text=Hola%20MAHE%2C%20vengo%20de%20la%20p%C3%A1gina%20web%20y%20quiero%20asesor%C3%ADa." target="_blank" rel="noopener">WhatsApp 310 383 8597</a><br><a href="https://www.instagram.com/floristeriamahe/" target="_blank" rel="noopener">@floristeriamahe</a><br><a href="mailto:Mahefloristeria@gmail.com">Mahefloristeria@gmail.com</a></p></div>
 </div>
 <div class="wrap footer-legal"><span>Arte Decoración Mahe Floristería · Indira Mahe Franco · NIT 25.233.181-6</span><a href="politica-de-datos.html">Política de tratamiento de datos</a><span>© <span id="anio">2026</span> MAHE<sup class="reg-f">®</sup></span></div>
 </footer>
-<script>document.getElementById('anio').textContent=new Date().getFullYear();</script>
+<script src="js/anio.js" defer></script>
 </body>
 </html>
