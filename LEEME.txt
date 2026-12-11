@@ -1,0 +1,38 @@
+MAHE Floristería — Sitio web (Propuesta A · Atelier editorial)
+================================================================
+
+CÓMO PUBLICARLO
+1. Suba TODO el contenido de esta carpeta (no la carpeta en sí) a la raíz pública
+   del hosting: en cPanel / Banahost es la carpeta "public_html".
+   Incluya el archivo oculto ".htaccess".
+2. Abra el dominio en el navegador. No necesita base de datos, PHP ni instalación.
+
+ANTES DE PUBLICAR, REEMPLACE
+- "TU-DOMINIO" por el dominio real (ej. www.floristeriamahe.com) en:
+  index.html, politica-de-datos.html, 404.html, robots.txt y sitemap.xml.
+- Google Analytics: en el <head> de index.html y politica-de-datos.html,
+  cambie G-XXXXXXXXXX por el ID de medición y quite los comentarios <!-- -->.
+- Cuando el certificado SSL esté activo, quite los "#" de las 3 líneas de
+  "Forzar HTTPS" en .htaccess.
+- Política de datos: es un borrador; revísela con MAHE y complete la fecha.
+
+QUÉ INCLUYE
+- index.html ............ página principal (colecciones, catálogo, taller, nosotros, entregas, contacto)
+- politica-de-datos.html  política de tratamiento de datos (Ley 1581)
+- 404.html .............. página de error
+- css/estilos.css ....... estilos
+- js/app.js ............. filtros, "Mi selección" y envío del pedido por WhatsApp (573103838597)
+- img/ .................. fotos optimizadas, logos, favicon e imagen para redes (og-mahe.jpg)
+- robots.txt, sitemap.xml, .htaccess
+
+CÓMO ACTUALIZAR PRECIOS O PRODUCTOS
+- Cada producto está en index.html dentro de <article class="prod" ...>.
+- Los precios que usa el pedido por WhatsApp están al final de index.html en
+  window.MAHE_PRODUCTOS. Cambie el precio en los dos lugares.
+- Precio 0 = "Precio a consultar".
+
+PENDIENTES DEL CLIENTE
+- Precios de Siempre, Clásico, Plenitud y Emblema 24/12/6.
+- Fotos reales de Frutos Mahe y Nuevos comienzos (hoy marcadas "Imagen de referencia").
+- Autorización de fotos con personas y de las reseñas.
+- Valor por persona adicional del Taller Entre Flores.
