@@ -147,7 +147,11 @@ button{font-family:var(--sans);cursor:pointer}
  .wrap{padding-left:20px;padding-right:20px}
  .section{padding-top:64px;padding-bottom:64px}
  .nav{gap:6px 16px;font-size:13px}
- .hero-img{padding:0 0 40px 30px}
+ .hero{gap:28px;padding-bottom:48px}
+ .hero-img{padding:0 0 28px 24px}
+ .hero-main{height:auto;aspect-ratio:5/4;object-position:50% 62%}
+ .hero-mini{width:34%;height:auto;border-width:6px}
+ .hero-cap{bottom:2px;font-size:16px}
  .sel-float span:not(.badge){display:none}
  .opts{grid-template-columns:1fr}
  .head-sel{display:none}
