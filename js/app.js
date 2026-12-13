@@ -176,8 +176,12 @@
   // Celular: los filtros quedan fijos arriba solo mientras se recorre el catálogo
   var pills = $('.pills');
   /* Encabezado fijo: se compacta al bajar; los filtros (celular) se ubican justo debajo */
-  var barra = $('.header'), alto = function () { return barra ? barra.offsetHeight : 0; };
-  var medir = function () { document.documentElement.style.setProperty('--tb', alto() + 'px'); };
+  var barra = $('.header'), franja = $('.topbar'), alto = function () { return barra ? barra.offsetHeight : 0; };
+  var medir = function () {
+    var f = !movil && franja ? franja.offsetHeight : 0; /* web: la franja de domicilios también queda fija */
+    document.documentElement.style.setProperty('--bar', f + 'px');
+    document.documentElement.style.setProperty('--tb', (f + alto()) + 'px');
+  };
   if (barra) {
     var bajo = function () { barra.classList.toggle('bajo', window.scrollY > 40); };
     window.addEventListener('scroll', bajo, { passive: true }); bajo(); medir();
