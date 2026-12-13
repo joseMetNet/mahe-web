@@ -147,6 +147,22 @@
     setTimeout(function () { codigo = null; pintar(); }, 0);
   });
   $('.js-anon').addEventListener('change', pintar);
+
+  // Celular: abrir directamente la app de WhatsApp (y si no está instalada, WhatsApp web)
+  if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented) return;
+      var a = e.target.closest && e.target.closest('a[href^="https://wa.me/"]');
+      if (!a) return;
+      var u; try { u = new URL(a.href); } catch (err) { return; }
+      e.preventDefault();
+      var web = u.href, app = 'whatsapp://send?phone=' + u.pathname.replace(/\D/g, '') + '&text=' + encodeURIComponent(u.searchParams.get('text') || '');
+      var salio = false, marca = function () { if (document.hidden) salio = true; };
+      document.addEventListener('visibilitychange', marca);
+      window.location.href = app;
+      setTimeout(function () { document.removeEventListener('visibilitychange', marca); if (!salio && !document.hidden) window.location.href = web; }, 1600);
+    });
+  }
   var hoy = new Date(); var iso = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
   $('.js-fecha').min = iso; $('.js-tfecha').min = iso;
 
