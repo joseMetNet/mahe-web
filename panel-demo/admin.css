@@ -121,6 +121,10 @@ code{background:var(--marfil);padding:1px 6px;border-radius:6px}
 .rango label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--sub)}
 .rango .btn{padding:9px 18px}
 .rango-txt{margin:0 0 0 auto;color:var(--sub);font-size:14px;align-self:center}
+.tam-reglas{margin:0;padding-left:18px;font-size:14px;color:var(--grafito);display:flex;flex-direction:column;gap:4px}
+.form input[readonly]{background:var(--marfil);color:var(--sub)}
+.precio-nota{margin-top:-6px;color:var(--verde)}
+.tam-def input:disabled{opacity:.35}
 
 /* Modo demostración */
 .demo-aviso{background:#672B3B;color:#fff;font-size:13px;text-align:center;padding:8px 14px}

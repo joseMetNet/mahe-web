@@ -59,10 +59,24 @@
   });
   // Productos: tamaños con precio (agregar y quitar filas)
   var tam = document.querySelector('.js-tam-filas'), tamMas = document.querySelector('.js-tam-agregar');
+  var precio = document.querySelector('.js-precio'), precioNota = document.querySelector('.js-precio-nota'), precioOrig = precio ? precio.value : '';
+  /* Con 2 o más tamaños llenos, el precio general se toma del tamaño principal y queda bloqueado */
   function tamNumerar() {
-    var filas = tam.querySelectorAll('.tam-fila');
-    filas.forEach(function (f, i) { f.querySelector('input[type=radio]').value = String(i); });
-    if (!tam.querySelector('input[type=radio]:checked') && filas[0]) filas[0].querySelector('input[type=radio]').checked = true;
+    var filas = Array.prototype.slice.call(tam.querySelectorAll('.tam-fila')), llenas = [];
+    filas.forEach(function (f, i) {
+      var r = f.querySelector('input[type=radio]'), t = f.querySelector('input[name="tam_t[]"]').value.trim(), pv = f.querySelector('input[name="tam_p[]"]').value.replace(/\D/g, '');
+      r.value = String(i); r.disabled = !(t && pv); if (r.disabled) r.checked = false; else llenas.push(f);
+    });
+    var activo = llenas.length >= 2;
+    if (activo && !tam.querySelector('input[type=radio]:checked')) llenas[0].querySelector('input[type=radio]').checked = true;
+    if (!activo) llenas.forEach(function (f) { f.querySelector('input[type=radio]').checked = false; });
+    if (precio) {
+      var marcada = tam.querySelector('input[type=radio]:checked');
+      precio.readOnly = activo;
+      if (activo && marcada) precio.value = Number(marcada.closest('.tam-fila').querySelector('input[name="tam_p[]"]').value.replace(/\D/g, '')).toLocaleString('es-CO');
+      else if (!activo && precioNota && !precioNota.hidden) precio.value = precioOrig;
+      if (precioNota) precioNota.hidden = !activo;
+    }
   }
   function tamQuitar(b) {
     b.addEventListener('click', function () {
@@ -74,6 +88,7 @@
   }
   if (tam && tamMas) {
     tam.querySelectorAll('.js-tam-quitar').forEach(tamQuitar);
+    tam.addEventListener('input', tamNumerar); tam.addEventListener('change', tamNumerar);
     tamNumerar();
     tamMas.addEventListener('click', function () {
       var filas = tam.querySelectorAll('.tam-fila'), nueva = filas[filas.length - 1].cloneNode(true);

@@ -117,19 +117,25 @@ cabecera($id ? 'Editar ' . $p['nombre'] : 'Nuevo producto', 'productos.php');
   <form class="caja form" method="post" enctype="multipart/form-data" action="producto.php<?= $id ? '?id=' . $id : '' ?>">
     <?= csrf_campo() ?>
     <label>Nombre<input name="nombre" required maxlength="120" value="<?= e($p['nombre']) ?>"></label>
-    <label>Precio en pesos (0 = «Precio a consultar»)<input name="precio" inputmode="numeric" pattern="[0-9.\s$]*" value="<?= $p['precio'] ? e(number_format((int)$p['precio'], 0, ',', '.')) : '0' ?>"></label>
+    <?php $conTam = (bool)tamanos_de($p); ?>
+    <label>Precio en pesos (0 = «Precio a consultar»)<input name="precio" class="js-precio" inputmode="numeric" pattern="[0-9.\s$]*" value="<?= $p['precio'] ? e(number_format((int)$p['precio'], 0, ',', '.')) : '0' ?>"<?= $conTam ? ' readonly' : '' ?>></label>
+    <p class="sub nota precio-nota js-precio-nota"<?= $conTam ? '' : ' hidden' ?>>Este producto tiene tamaños: el cliente paga el precio del tamaño que elija. Este valor se llena solo con el precio del tamaño principal y es el que aparece al cargar la página.</p>
     <?php $tam = tamanos_de($p); $tamFilas = $tam['v'] ?? []; $tamFilas = array_merge($tamFilas, array_fill(0, max(1, 3 - count($tamFilas)), ['t' => '', 'p' => 0])); ?>
     <fieldset class="tamanos js-tamanos">
       <legend>Tamaños con precio (opcional)</legend>
-      <p class="sub nota">Para productos que cambian de precio según la cantidad de rosas u otra opción. En la página el cliente elige el tamaño y el precio cambia. Con tamaños, el precio de arriba se toma del tamaño marcado como «Se muestra primero». Deje las filas vacías si el producto tiene un solo precio.</p>
+      <p class="sub nota">Úselo cuando el precio cambia según la cantidad de rosas u otra opción.</p>
+      <ul class="tam-reglas">
+        <li><b>Con dos o más tamaños:</b> en la página el cliente elige el tamaño y se cobra el precio de ese tamaño. El «Precio en pesos» de arriba ya no se usa: se reemplaza por el del tamaño marcado como principal.</li>
+        <li><b>Sin tamaños (filas vacías):</b> se cobra el «Precio en pesos» de arriba.</li>
+      </ul>
       <label class="tam-lbl">Nombre del selector<input name="tam_l" maxlength="20" value="<?= e($tam['l'] ?? 'Rosas') ?>" placeholder="Rosas"></label>
-      <div class="tam-cab" aria-hidden="true"><span>Tamaño</span><span>Precio</span><span>Se muestra primero</span><span></span></div>
+      <div class="tam-cab" aria-hidden="true"><span>Tamaño</span><span>Precio</span><span>Principal</span><span></span></div>
       <div class="tam-filas js-tam-filas">
         <?php foreach ($tamFilas as $k => $o): ?>
         <div class="tam-fila">
           <label><span class="vh">Tamaño</span><input name="tam_t[]" maxlength="40" value="<?= e($o['t']) ?>" placeholder="Ej.: 12 rosas"></label>
           <label><span class="vh">Precio</span><input name="tam_p[]" inputmode="numeric" pattern="[0-9.\s$]*" value="<?= $o['p'] ? e(number_format((int)$o['p'], 0, ',', '.')) : '' ?>" placeholder="170.000"></label>
-          <label class="tam-def"><input type="radio" name="tam_d" value="<?= $k ?>"<?= $tam && $k === $tam['d'] ? ' checked' : '' ?>><span class="vh">Se muestra primero</span></label>
+          <label class="tam-def"><input type="radio" name="tam_d" value="<?= $k ?>"<?= $tam && $k === $tam['d'] ? ' checked' : '' ?><?= $tam ? '' : ' disabled' ?>><span class="vh">Tamaño principal (el que aparece al cargar la página)</span></label>
           <button type="button" class="btn-sec tam-quitar js-tam-quitar" aria-label="Quitar este tamaño">×</button>
         </div>
         <?php endforeach; ?>
