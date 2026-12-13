@@ -57,4 +57,29 @@
     });
     function fin() { var dt = new DataTransfer(); listas.forEach(function (f) { if (f) dt.items.add(f); }); fotos.files = dt.files; }
   });
+  // Productos: tamaños con precio (agregar y quitar filas)
+  var tam = document.querySelector('.js-tam-filas'), tamMas = document.querySelector('.js-tam-agregar');
+  function tamNumerar() {
+    var filas = tam.querySelectorAll('.tam-fila');
+    filas.forEach(function (f, i) { f.querySelector('input[type=radio]').value = String(i); });
+    if (!tam.querySelector('input[type=radio]:checked') && filas[0]) filas[0].querySelector('input[type=radio]').checked = true;
+  }
+  function tamQuitar(b) {
+    b.addEventListener('click', function () {
+      var fila = b.closest('.tam-fila');
+      if (tam.querySelectorAll('.tam-fila').length > 1) fila.remove();
+      else fila.querySelectorAll('input:not([type=radio])').forEach(function (i) { i.value = ''; });
+      tamNumerar();
+    });
+  }
+  if (tam && tamMas) {
+    tam.querySelectorAll('.js-tam-quitar').forEach(tamQuitar);
+    tamNumerar();
+    tamMas.addEventListener('click', function () {
+      var filas = tam.querySelectorAll('.tam-fila'), nueva = filas[filas.length - 1].cloneNode(true);
+      nueva.querySelectorAll('input').forEach(function (i) { if (i.type === 'radio') i.checked = false; else i.value = ''; });
+      tam.appendChild(nueva); tamQuitar(nueva.querySelector('.js-tam-quitar')); tamNumerar();
+      nueva.querySelector('input').focus();
+    });
+  }
 })();

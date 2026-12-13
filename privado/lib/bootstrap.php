@@ -88,6 +88,7 @@ function mahe_migrar(PDO $pdo): void {
         coleccion VARCHAR(60) NOT NULL,
         imagen VARCHAR(160) NOT NULL DEFAULT '',
         galeria TEXT NULL,
+        tamanos TEXT NULL,
         referencia TINYINT(1) NOT NULL DEFAULT 0,
         activo TINYINT(1) NOT NULL DEFAULT 1,
         orden INT NOT NULL DEFAULT 0,
@@ -96,6 +97,7 @@ function mahe_migrar(PDO $pdo): void {
         INDEX (activo, orden)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     if (!$pdo->query("SHOW COLUMNS FROM productos LIKE 'galeria'")->fetch()) $pdo->exec('ALTER TABLE productos ADD COLUMN galeria TEXT NULL AFTER imagen');
+    if (!$pdo->query("SHOW COLUMNS FROM productos LIKE 'tamanos'")->fetch()) $pdo->exec('ALTER TABLE productos ADD COLUMN tamanos TEXT NULL AFTER galeria');
     $pdo->exec("CREATE TABLE IF NOT EXISTS ajustes (
         clave VARCHAR(60) PRIMARY KEY,
         valor TEXT NOT NULL
@@ -146,30 +148,25 @@ function catalogo(): array {
     try {
         require_once __DIR__ . '/catalogo.php';
         $p = [];
-        foreach (productos_lista(true) as $r) $p[$r['slug']] = ['n' => $r['nombre'], 'p' => (int)$r['precio'], 'img' => $r['imagen'] . '.jpg'];
+        foreach (productos_lista(true) as $r) $p[$r['slug']] = ['n' => $r['nombre'], 'p' => (int)$r['precio'], 'img' => $r['imagen'] . '.jpg'] + (tamanos_de($r) ?? []);
         if ($p) return catalogo_con_tamanos($p);
     } catch (Throwable $e) { registrar_error('catalogo: ' . $e->getMessage()); }
-    $txt = (string)@file_get_contents(dirname(__DIR__, 2) . '/js/productos.js');
-    $ini = strpos($txt, '{'); $fin = strrpos($txt, '}');
-    $p = ($ini !== false && $fin !== false) ? (json_decode(substr($txt, $ini, $fin - $ini + 1), true) ?: []) : [];
+    $p = productos_js_archivo();
     return catalogo_con_tamanos($p);
 }
 
-/* Tamaños (cantidad de rosas) definidos en js/productos.js: cada uno es un ítem «slug~n» con su precio */
-function tamanos(): array {
-    static $t = null;
-    if ($t !== null) return $t;
+/* Lee js/productos.js (catálogo de la página estática) */
+function productos_js_archivo(): array {
     $txt = (string)@file_get_contents(dirname(__DIR__, 2) . '/js/productos.js');
     $ini = strpos($txt, '{'); $fin = strrpos($txt, '}');
-    $js = ($ini !== false && $fin !== false) ? (json_decode(substr($txt, $ini, $fin - $ini + 1), true) ?: []) : [];
-    $t = [];
-    foreach ($js as $id => $x) if (!empty($x['v']) && is_array($x['v'])) $t[$id] = ['v' => $x['v'], 'd' => (int)($x['d'] ?? 0)];
-    return $t;
+    return ($ini !== false && $fin !== false) ? (json_decode(substr($txt, $ini, $fin - $ini + 1), true) ?: []) : [];
 }
+
+/* Tamaños o presentaciones (p. ej. cantidad de rosas): cada uno es un ítem «slug~n» con su propio precio */
 function catalogo_con_tamanos(array $p): array {
-    foreach (tamanos() as $id => $t) {
-        if (!isset($p[$id])) continue;
-        foreach ($t['v'] as $k => $o) $p[$id . '~' . $k] = ['n' => $p[$id]['n'] . ' (' . $o['t'] . ')', 'p' => (int)$o['p'], 'img' => $p[$id]['img']];
+    foreach ($p as $id => $x) {
+        if (empty($x['v']) || !is_array($x['v'])) continue;
+        foreach ($x['v'] as $k => $o) $p[$id . '~' . $k] = ['n' => $x['n'] . ' (' . $o['t'] . ')', 'p' => (int)$o['p'], 'img' => $x['img']];
     }
     return $p;
 }

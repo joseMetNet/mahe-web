@@ -5,31 +5,55 @@ require __DIR__ . '/../privado/lib/admin.php';
 require __DIR__ . '/../privado/lib/ga4.php';
 requiere_login();
 
-$dias = (int)($_GET['dias'] ?? 30);
-if (!in_array($dias, [7, 30, 90], true)) $dias = 30;
-$desde = date('Y-m-d', strtotime('-' . ($dias - 1) . ' days'));
+/* Periodo: atajos de 7, 30 o 90 días, o un rango de fechas «desde – hasta» */
+$hoy = date('Y-m-d');
+$fecha = fn($v) => is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) && strtotime($v) ? $v : null;
+$desde = $fecha($_GET['desde'] ?? null); $hasta = $fecha($_GET['hasta'] ?? null);
+$dias = 0; $avisoRango = '';
+if ($desde || $hasta) {
+    $hasta = $hasta ?: $hoy;
+    $desde = $desde ?: date('Y-m-d', strtotime($hasta . ' -29 days'));
+    if ($desde > $hasta) [$desde, $hasta] = [$hasta, $desde];
+    if ($hasta > $hoy) $hasta = $hoy;
+    if ($desde > $hoy) $desde = $hoy;
+    if ((strtotime($hasta) - strtotime($desde)) / 86400 > 730) { $desde = date('Y-m-d', strtotime($hasta . ' -730 days')); $avisoRango = 'El rango máximo es de dos años; se ajustó la fecha inicial.'; }
+} else {
+    $dias = (int)($_GET['dias'] ?? 30);
+    if (!in_array($dias, [7, 30, 90], true)) $dias = 30;
+    $hasta = $hoy; $desde = date('Y-m-d', strtotime('-' . ($dias - 1) . ' days'));
+}
+$nDias = (int)round((strtotime($hasta) - strtotime($desde)) / 86400) + 1;
+$hastaSig = date('Y-m-d', strtotime($hasta . ' +1 day'));
+$rangoTxt = $desde === $hasta ? date('d/m/Y', strtotime($desde)) : date('d/m/Y', strtotime($desde)) . ' al ' . date('d/m/Y', strtotime($hasta));
+$porMes = $nDias > 92;
+$W = 'creado >= ? AND creado < ?'; $R = [$desde . ' 00:00:00', $hastaSig . ' 00:00:00'];
 
 // Pedidos registrados en el panel
 $st = db()->prepare("SELECT COUNT(*) n, SUM(estado <> 'cancelado') validos, SUM(CASE WHEN estado <> 'cancelado' THEN total ELSE 0 END) valor,
-    SUM(estado = 'entregado') entregados, SUM(zona = 'tienda') tienda FROM pedidos WHERE DATE(creado) >= ?");
-$st->execute([$desde]); $pk = $st->fetch();
-$st = db()->prepare("SELECT DATE(creado) d, COUNT(*) n FROM pedidos WHERE DATE(creado) >= ? GROUP BY DATE(creado)");
-$st->execute([$desde]);
+    SUM(estado = 'entregado') entregados, SUM(zona = 'tienda') tienda FROM pedidos WHERE $W");
+$st->execute($R); $pk = $st->fetch();
+$st = db()->prepare("SELECT DATE(creado) d, COUNT(*) n FROM pedidos WHERE $W GROUP BY DATE(creado)");
+$st->execute($R);
 $porDiaDb = []; foreach ($st->fetchAll() as $r) $porDiaDb[$r['d']] = (int)$r['n'];
+/* La gráfica va por día; en rangos de más de tres meses, por mes */
+$meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 $serie = [];
-for ($i = $dias - 1; $i >= 0; $i--) { $d = date('Y-m-d', strtotime("-$i days")); $serie[date('d/m', strtotime($d))] = $porDiaDb[$d] ?? 0; }
-$st = db()->prepare("SELECT items FROM pedidos WHERE DATE(creado) >= ? AND estado <> 'cancelado'");
-$st->execute([$desde]);
+for ($t = strtotime($desde); $t <= strtotime($hasta); $t = strtotime('+1 day', $t)) {
+    $k = $porMes ? $meses[(int)date('n', $t) - 1] . ' ' . date('y', $t) : date('d/m', $t);
+    $serie[$k] = ($serie[$k] ?? 0) + ($porDiaDb[date('Y-m-d', $t)] ?? 0);
+}
+$st = db()->prepare("SELECT items FROM pedidos WHERE $W AND estado <> 'cancelado'");
+$st->execute($R);
 $top = [];
 foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $j) foreach (json_decode($j, true) ?: [] as $it) $top[$it['nombre']] = ($top[$it['nombre']] ?? 0) + (int)$it['cantidad'];
 arsort($top); $top = array_slice($top, 0, 8, true);
-$st = db()->prepare("SELECT zona, COUNT(*) n FROM pedidos WHERE DATE(creado) >= ? GROUP BY zona ORDER BY n DESC");
-$st->execute([$desde]); $zonasDb = $st->fetchAll();
+$st = db()->prepare("SELECT zona, COUNT(*) n FROM pedidos WHERE $W GROUP BY zona ORDER BY n DESC");
+$st->execute($R); $zonasDb = $st->fetchAll();
 
 // Google Analytics
 $ga = null; $gaError = '';
 if (ga4_configurado()) {
-    try { $ga = ga4_tablero($dias); } catch (Throwable $ex) { $gaError = $ex->getMessage(); registrar_error('GA4: ' . $gaError); }
+    try { $ga = ga4_tablero($desde, $hasta); } catch (Throwable $ex) { $gaError = $ex->getMessage(); registrar_error('GA4: ' . $gaError); }
 }
 
 $lista = function (array $filas, string $vacio = 'Sin datos') {
@@ -53,6 +77,13 @@ cabecera('Métricas', 'metricas.php');
     <?php foreach ([7 => '7 días', 30 => '30 días', 90 => '90 días'] as $n => $t): ?><a href="?dias=<?= $n ?>"<?= $n === $dias ? ' class="on" aria-current="true"' : '' ?>><?= $t ?></a><?php endforeach; ?>
   </nav>
 </div>
+<form class="rango" method="get" action="metricas.php">
+  <label>Desde<input type="date" name="desde" value="<?= e($desde) ?>" max="<?= e($hoy) ?>" required></label>
+  <label>Hasta<input type="date" name="hasta" value="<?= e($hasta) ?>" max="<?= e($hoy) ?>" required></label>
+  <button class="btn" type="submit">Filtrar</button>
+  <p class="rango-txt">Mostrando del <b><?= e($rangoTxt) ?></b> (<?= $nDias ?> <?= $nDias === 1 ? 'día' : 'días' ?>)</p>
+</form>
+<?php if ($avisoRango) echo aviso($avisoRango); ?>
 
 <h2>Pedidos de la web</h2>
 <div class="kpis">
@@ -64,7 +95,7 @@ cabecera('Métricas', 'metricas.php');
   <div><b><?= number_format($conv, 1, ',', '.') ?> %</b><span>Visitas que terminan en pedido</span></div>
   <?php endif; ?>
 </div>
-<section class="caja"><h3>Pedidos por día</h3><?= barras_svg($serie, 'Pedidos por día') ?></section>
+<section class="caja"><h3><?= $porMes ? 'Pedidos por mes' : 'Pedidos por día' ?></h3><?= barras_svg($serie, $porMes ? 'Pedidos por mes' : 'Pedidos por día') ?></section>
 <div class="grid2">
   <section class="caja"><h3>Productos más pedidos</h3><?= $lista(array_map(null, array_keys($top), array_values($top)), 'Aún no hay pedidos en este periodo') ?></section>
   <section class="caja"><h3>Entregas por zona</h3><?= $lista(array_map(fn($z) => [$z['zona'] === 'tienda' ? 'Recoger en tienda' : $z['zona'], (int)$z['n']], $zonasDb), 'Aún no hay pedidos en este periodo') ?></section>
@@ -84,7 +115,7 @@ cabecera('Métricas', 'metricas.php');
     <div><b><?= $ga['interaccion'] ?> %</b><span>Visitas con interacción</span></div>
     <div><b><?= $min($ga['duracion']) ?></b><span>Tiempo promedio</span></div>
   </div>
-  <section class="caja"><h3>Visitantes por día</h3><?= barras_svg($ga['por_dia'], 'Visitantes por día') ?></section>
+  <section class="caja"><h3><?= $porMes ? 'Visitantes por mes' : 'Visitantes por día' ?></h3><?= barras_svg($ga['por_dia'], $porMes ? 'Visitantes por mes' : 'Visitantes por día') ?></section>
   <div class="kpis">
     <div><b><?= (int)($ga['eventos']['generate_lead'] ?? 0) ?></b><span>Clics en «Enviar pedido» y taller</span></div>
     <div><b><?= (int)($ga['eventos']['add_to_cart'] ?? 0) ?></b><span>Productos agregados</span></div>

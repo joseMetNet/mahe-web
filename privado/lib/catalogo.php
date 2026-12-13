@@ -41,6 +41,7 @@ function catalogo_desde_html(): array {
             'descripcion' => html_entity_decode($d[1] ?? '', ENT_QUOTES, 'UTF-8'),
             'imagen' => $img[1] ?? '',
             'galeria' => !empty($pjs[$a[1]]['g']) ? json_encode(array_values($pjs[$a[1]]['g']), JSON_UNESCAPED_SLASHES) : null,
+            'tamanos' => tamanos_json($pjs[$a[1]] ?? []),
             'referencia' => str_contains($c, 'class="ref"') ? 1 : 0,
             'orden' => ($i + 1) * 10,
         ];
@@ -50,20 +51,48 @@ function catalogo_desde_html(): array {
 
 /* La primera vez copia a la base de datos los productos que ya tiene la página */
 function catalogo_sembrar(): void {
-    if (ajuste_get('productos_cargados')) return;
+    if (ajuste_get('productos_cargados')) { tamanos_sembrar(); return; }
     $pdo = db();
     $pdo->beginTransaction();
     try {
         if (!(int)$pdo->query('SELECT COUNT(*) FROM productos')->fetchColumn()) {
-            $st = $pdo->prepare('INSERT INTO productos (slug, nombre, precio, descripcion, coleccion, imagen, galeria, referencia, activo, orden, creado) VALUES (?,?,?,?,?,?,?,?,1,?,?)');
+            $st = $pdo->prepare('INSERT INTO productos (slug, nombre, precio, descripcion, coleccion, imagen, galeria, tamanos, referencia, activo, orden, creado) VALUES (?,?,?,?,?,?,?,?,?,1,?,?)');
             foreach (catalogo_desde_html() as $p) {
-                $st->execute([$p['slug'], $p['nombre'], $p['precio'], $p['descripcion'], $p['coleccion'], $p['imagen'], $p['galeria'], $p['referencia'], $p['orden'], ahora()]);
+                $st->execute([$p['slug'], $p['nombre'], $p['precio'], $p['descripcion'], $p['coleccion'], $p['imagen'], $p['galeria'], $p['tamanos'], $p['referencia'], $p['orden'], ahora()]);
             }
         }
+        ajuste_set('tamanos_cargados', ahora());
         ajuste_set('productos_cargados', ahora());
         ajuste_set('catalogo_version', (string)time());
         $pdo->commit();
     } catch (Throwable $e) { $pdo->rollBack(); throw $e; }
+}
+
+/* Instalaciones anteriores: copia una sola vez los tamaños que traía js/productos.js */
+function tamanos_sembrar(): void {
+    if (ajuste_get('tamanos_cargados')) return;
+    $st = db()->prepare('UPDATE productos SET tamanos = ? WHERE slug = ? AND tamanos IS NULL');
+    foreach (productos_js_archivo() as $slug => $x) if ($j = tamanos_json($x)) $st->execute([$j, $slug]);
+    ajuste_set('tamanos_cargados', ahora());
+    ajuste_set('catalogo_version', (string)time());
+}
+
+/* Tamaños guardados en la columna tamanos: {"l":"Rosas","v":[{"t":"12 rosas","p":170000},…],"d":1} */
+function tamanos_de(array $p): ?array {
+    $t = json_decode((string)($p['tamanos'] ?? ''), true);
+    if (!is_array($t) || empty($t['v']) || !is_array($t['v'])) return null;
+    $v = [];
+    foreach ($t['v'] as $o) if (is_array($o) && trim((string)($o['t'] ?? '')) !== '') $v[] = ['t' => trim((string)$o['t']), 'p' => max(0, (int)($o['p'] ?? 0))];
+    if (count($v) < 2) return null;
+    $d = (int)($t['d'] ?? 0); if ($d < 0 || $d >= count($v)) $d = 0;
+    $r = ['v' => $v, 'd' => $d];
+    $l = trim((string)($t['l'] ?? ''));
+    if ($l !== '' && $l !== 'Rosas') $r['l'] = $l;
+    return $r;
+}
+function tamanos_json(array $x): ?string {
+    $t = tamanos_de(['tamanos' => json_encode(['l' => $x['l'] ?? '', 'v' => $x['v'] ?? [], 'd' => $x['d'] ?? 0])]);
+    return $t ? json_encode($t, JSON_UNESCAPED_UNICODE) : null;
 }
 
 function productos_lista(bool $soloActivos = true): array {
@@ -88,6 +117,7 @@ function catalogo_cambio(): void {
 function precio_txt(int $p): string { return $p > 0 ? cop($p) : 'Precio a consultar'; }
 
 function tarjeta_html(array $p): string {
+    if ($t = tamanos_de($p)) $p['precio'] = $t['v'][$t['d']]['p'];
     $img = e($p['imagen']); $col = e($p['coleccion']); $nom = e($p['nombre']); $slug = e($p['slug']);
     $src = is_file(MAHE_RAIZ . '/' . $p['imagen'] . '.webp')
         ? '<source type="image/webp" srcset="' . $img . '-480.webp 480w, ' . $img . '.webp 1000w" sizes="(min-width: 1100px) 300px, (min-width: 600px) 45vw, 92vw">' : '';
@@ -123,7 +153,7 @@ function productos_js(): string {
     foreach (productos_lista(true) as $p) {
         $o[$p['slug']] = ['n' => $p['nombre'], 'p' => (int)$p['precio'], 'img' => $p['imagen'] . '.jpg'];
         if ($g = galeria_de($p)) $o[$p['slug']]['g'] = $g;
-        if ($t = tamanos()[$p['slug']] ?? null) $o[$p['slug']] += $t;
+        if ($t = tamanos_de($p)) { $o[$p['slug']] += $t; $o[$p['slug']]['p'] = $t['v'][$t['d']]['p']; }
     }
     return "/* Catálogo MAHE generado desde el panel */\nwindow.MAHE_PRODUCTOS=" . json_encode($o ?: new stdClass(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . ";\n";
 }

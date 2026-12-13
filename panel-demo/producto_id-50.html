@@ -1,9 +1,36 @@
-<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Editar Arcoíris · Panel MAHE</title><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="admin.css"><script src="admin.js" defer></script><script src="demo.js" defer></script></head><body><div class="demo-aviso">Modo demostración: datos de ejemplo. Los cambios no se guardan; en BanaHosting el panel funciona con la base de datos real.</div><header class="top"><a href="index.html" class="marca"><img src="/img/logo-mahe-168.webp" alt="MAHE" width="84" height="58"><span>Panel</span></a><nav><a href="index.html">Pedidos</a><a href="productos.html" class="on" aria-current="page">Productos</a><a href="metricas.html">Métricas</a><a href="cuenta.html">Mi cuenta</a></nav><form method="post" action="salir.php" class="salir"><input type="hidden" name="csrf" value="797dbd56831635fd01596dc9a5e60e6b56d5270a551c32acfe1870a7a9af32e6"><button type="submit">Salir</button></form></header><main class="wrap"><p class="migas"><a href="productos.html">← Productos</a></p>
+<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Editar Arcoíris · Panel MAHE</title><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="admin.css"><script src="admin.js" defer></script><script src="demo.js" defer></script></head><body><div class="demo-aviso">Modo demostración: datos de ejemplo. Los cambios no se guardan; en BanaHosting el panel funciona con la base de datos real.</div><header class="top"><a href="index.html" class="marca"><img src="/img/logo-mahe-168.webp" alt="MAHE" width="84" height="58"><span>Panel</span></a><nav><a href="index.html">Pedidos</a><a href="productos.html" class="on" aria-current="page">Productos</a><a href="metricas.html">Métricas</a><a href="cuenta.html">Mi cuenta</a></nav><form method="post" action="salir.php" class="salir"><input type="hidden" name="csrf" value="6d6e0474a0eb139cabf250c9196ae79bd4fad143c08ddfd90329c01170ea3f47"><button type="submit">Salir</button></form></header><main class="wrap"><p class="migas"><a href="productos.html">← Productos</a></p>
 <h1>Editar producto</h1>
 <div class="det">
   <form class="caja form" method="post" enctype="multipart/form-data" action="producto.php?id=50">
-    <input type="hidden" name="csrf" value="797dbd56831635fd01596dc9a5e60e6b56d5270a551c32acfe1870a7a9af32e6">    <label>Nombre<input name="nombre" required maxlength="120" value="Arcoíris"></label>
+    <input type="hidden" name="csrf" value="6d6e0474a0eb139cabf250c9196ae79bd4fad143c08ddfd90329c01170ea3f47">    <label>Nombre<input name="nombre" required maxlength="120" value="Arcoíris"></label>
     <label>Precio en pesos (0 = «Precio a consultar»)<input name="precio" inputmode="numeric" pattern="[0-9.\s$]*" value="220.000"></label>
+        <fieldset class="tamanos js-tamanos">
+      <legend>Tamaños con precio (opcional)</legend>
+      <p class="sub nota">Para productos que cambian de precio según la cantidad de rosas u otra opción. En la página el cliente elige el tamaño y el precio cambia. Con tamaños, el precio de arriba se toma del tamaño marcado como «Se muestra primero». Deje las filas vacías si el producto tiene un solo precio.</p>
+      <label class="tam-lbl">Nombre del selector<input name="tam_l" maxlength="20" value="Rosas" placeholder="Rosas"></label>
+      <div class="tam-cab" aria-hidden="true"><span>Tamaño</span><span>Precio</span><span>Se muestra primero</span><span></span></div>
+      <div class="tam-filas js-tam-filas">
+                <div class="tam-fila">
+          <label><span class="vh">Tamaño</span><input name="tam_t[]" maxlength="40" value="" placeholder="Ej.: 12 rosas"></label>
+          <label><span class="vh">Precio</span><input name="tam_p[]" inputmode="numeric" pattern="[0-9.\s$]*" value="" placeholder="170.000"></label>
+          <label class="tam-def"><input type="radio" name="tam_d" value="0"><span class="vh">Se muestra primero</span></label>
+          <button type="button" class="btn-sec tam-quitar js-tam-quitar" aria-label="Quitar este tamaño">×</button>
+        </div>
+                <div class="tam-fila">
+          <label><span class="vh">Tamaño</span><input name="tam_t[]" maxlength="40" value="" placeholder="Ej.: 12 rosas"></label>
+          <label><span class="vh">Precio</span><input name="tam_p[]" inputmode="numeric" pattern="[0-9.\s$]*" value="" placeholder="170.000"></label>
+          <label class="tam-def"><input type="radio" name="tam_d" value="1"><span class="vh">Se muestra primero</span></label>
+          <button type="button" class="btn-sec tam-quitar js-tam-quitar" aria-label="Quitar este tamaño">×</button>
+        </div>
+                <div class="tam-fila">
+          <label><span class="vh">Tamaño</span><input name="tam_t[]" maxlength="40" value="" placeholder="Ej.: 12 rosas"></label>
+          <label><span class="vh">Precio</span><input name="tam_p[]" inputmode="numeric" pattern="[0-9.\s$]*" value="" placeholder="170.000"></label>
+          <label class="tam-def"><input type="radio" name="tam_d" value="2"><span class="vh">Se muestra primero</span></label>
+          <button type="button" class="btn-sec tam-quitar js-tam-quitar" aria-label="Quitar este tamaño">×</button>
+        </div>
+              </div>
+      <button type="button" class="btn-sec js-tam-agregar">+ Agregar tamaño</button>
+    </fieldset>
     <label>Colección
       <select name="coleccion" class="js-col">
         <option>Permanece</option><option>Irrepetibles</option><option>Amor y amistad</option><option>Lazos de Amor</option><option>Navidad</option><option>Donde todo comienza</option><option>Frutos Mahe</option><option selected>Nuevos comienzos</option><option>Complementos</option>        <option value="__nueva">+ Nueva colección…</option>
@@ -29,11 +56,11 @@
       <p class="vista-col">Nuevos comienzos</p>
       <p class="vista-n"><b>Arcoíris</b><span>$220.000</span></p>
       <p class="sub">Para dar la bienvenida.</p>
-    </div>
+          </div>
           <h2>Eliminar</h2>
       <p class="sub">Si solo quiere quitarlo por un tiempo (por ejemplo, los de temporada), mejor desmarque «Visible en la página».</p>
       <form method="post" action="producto.php?id=50" class="js-confirmar" data-confirmar="¿Eliminar «Arcoíris»? Esta acción no se puede deshacer.">
-        <input type="hidden" name="csrf" value="797dbd56831635fd01596dc9a5e60e6b56d5270a551c32acfe1870a7a9af32e6"><input type="hidden" name="accion" value="eliminar">
+        <input type="hidden" name="csrf" value="6d6e0474a0eb139cabf250c9196ae79bd4fad143c08ddfd90329c01170ea3f47"><input type="hidden" name="accion" value="eliminar">
         <button type="submit" class="btn-sec peligro">Eliminar producto</button>
       </form>
       </section>

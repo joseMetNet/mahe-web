@@ -6,7 +6,7 @@ require __DIR__ . '/../privado/lib/catalogo.php';
 requiere_login();
 
 $id = (int)($_GET['id'] ?? 0);
-$p = ['id' => 0, 'slug' => '', 'nombre' => '', 'precio' => 0, 'descripcion' => '', 'coleccion' => '', 'imagen' => '', 'galeria' => null, 'referencia' => 0, 'activo' => 1, 'orden' => 0];
+$p = ['id' => 0, 'slug' => '', 'nombre' => '', 'precio' => 0, 'descripcion' => '', 'coleccion' => '', 'imagen' => '', 'galeria' => null, 'tamanos' => null, 'referencia' => 0, 'activo' => 1, 'orden' => 0];
 if ($id) {
     $st = db()->prepare('SELECT * FROM productos WHERE id = ?'); $st->execute([$id]); $p = $st->fetch();
     if (!$p) { http_response_code(404); cabecera('Producto no encontrado', 'productos.php'); echo '<h1>Producto no encontrado</h1><p><a href="productos.php">Volver a productos</a></p>'; pie(); exit; }
@@ -35,9 +35,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($col === '' || mb_strlen($col) > 60) $errores[] = 'Elija o escriba la colección (máximo 60 caracteres).';
         if (mb_strlen($desc) > 300) $errores[] = 'La descripción es muy larga (máximo 300 caracteres).';
         if ($precio > 50000000) $errores[] = 'Revise el precio.';
+        /* Tamaños o presentaciones (opcional): cada fila es un nombre y su precio; una queda marcada como la que se muestra primero */
+        $tamLbl = trim(preg_replace('/\s+/', ' ', (string)($_POST['tam_l'] ?? '')));
+        $tamT = (array)($_POST['tam_t'] ?? []); $tamP = (array)($_POST['tam_p'] ?? []); $tamD = (int)($_POST['tam_d'] ?? 0);
+        $tamV = []; $tamDef = 0;
+        foreach ($tamT as $k => $t) {
+            $t = trim(preg_replace('/\s+/', ' ', (string)$t)); $pv = (int)preg_replace('/\D/', '', (string)($tamP[$k] ?? ''));
+            if ($t === '' && !$pv) continue;
+            if ($t === '' || mb_strlen($t) > 40) { $errores[] = 'Cada tamaño necesita un nombre corto (máximo 40 caracteres), por ejemplo «12 rosas».'; break; }
+            if ($pv <= 0 || $pv > 50000000) { $errores[] = 'Escriba el precio de «' . $t . '».'; break; }
+            if ((int)$k === $tamD) $tamDef = count($tamV);
+            $tamV[] = ['t' => $t, 'p' => $pv];
+        }
+        if (count($tamV) === 1) $errores[] = 'Para usar tamaños agregue al menos dos; si solo hay uno, deje la sección vacía y use el precio normal.';
+        if (mb_strlen($tamLbl) > 20) $errores[] = 'El nombre del selector es muy largo (máximo 20 caracteres).';
+        $tamJson = count($tamV) >= 2 ? json_encode(['l' => $tamLbl ?: 'Rosas', 'v' => $tamV, 'd' => $tamDef], JSON_UNESCAPED_UNICODE) : null;
+        if ($tamJson) $precio = $tamV[$tamDef]['p'];
         $hayFoto = isset($_FILES['foto']) && ($_FILES['foto']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
         if (!$id && !$hayFoto) $errores[] = 'Suba una foto del producto.';
-        $p = array_merge($p, ['nombre' => $nombre, 'precio' => $precio, 'descripcion' => $desc, 'coleccion' => $col, 'referencia' => $ref, 'activo' => $activo]);
+        $p = array_merge($p, ['nombre' => $nombre, 'precio' => $precio, 'descripcion' => $desc, 'coleccion' => $col, 'referencia' => $ref, 'activo' => $activo, 'tamanos' => $tamJson]);
 
         $slug = $p['slug'];
         if (!$errores && !$id) {
@@ -71,8 +87,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$errores) {
             if ($id) {
                 $colCambio = $col !== $p['coleccion'];
-                db()->prepare('UPDATE productos SET nombre = ?, precio = ?, descripcion = ?, coleccion = ?, referencia = ?, activo = ?, imagen = COALESCE(?, imagen), galeria = ?, actualizado = ? WHERE id = ?')
-                    ->execute([$nombre, $precio, $desc, $col, $ref, $activo, $nuevaImg, $galJson, ahora(), $id]);
+                db()->prepare('UPDATE productos SET nombre = ?, precio = ?, descripcion = ?, coleccion = ?, referencia = ?, activo = ?, imagen = COALESCE(?, imagen), galeria = ?, tamanos = ?, actualizado = ? WHERE id = ?')
+                    ->execute([$nombre, $precio, $desc, $col, $ref, $activo, $nuevaImg, $galJson, $tamJson, ahora(), $id]);
                 if ($nuevaImg) foto_borrar((string)$p['imagen']);
                 foreach ($galQuitadas as $g) foto_borrar($g);
                 $dest = 'productos.php?ok=guardado#p' . $id;
@@ -82,8 +98,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $max = $st->fetchColumn();
                 $orden = $max !== null ? (int)$max + 1 : (int)db()->query('SELECT COALESCE(MAX(orden), 0) + 10 FROM productos')->fetchColumn();
                 if ($max !== null) db()->prepare('UPDATE productos SET orden = orden + 1 WHERE orden >= ? AND coleccion <> ?')->execute([$orden, $col]);
-                db()->prepare('INSERT INTO productos (slug, nombre, precio, descripcion, coleccion, imagen, galeria, referencia, activo, orden, creado) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
-                    ->execute([$slug, $nombre, $precio, $desc, $col, $nuevaImg, $galJson, $ref, $activo, $orden, ahora()]);
+                db()->prepare('INSERT INTO productos (slug, nombre, precio, descripcion, coleccion, imagen, galeria, tamanos, referencia, activo, orden, creado) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
+                    ->execute([$slug, $nombre, $precio, $desc, $col, $nuevaImg, $galJson, $tamJson, $ref, $activo, $orden, ahora()]);
                 $dest = 'productos.php?ok=creado#p' . db()->lastInsertId();
             }
             catalogo_cambio();
@@ -102,6 +118,24 @@ cabecera($id ? 'Editar ' . $p['nombre'] : 'Nuevo producto', 'productos.php');
     <?= csrf_campo() ?>
     <label>Nombre<input name="nombre" required maxlength="120" value="<?= e($p['nombre']) ?>"></label>
     <label>Precio en pesos (0 = «Precio a consultar»)<input name="precio" inputmode="numeric" pattern="[0-9.\s$]*" value="<?= $p['precio'] ? e(number_format((int)$p['precio'], 0, ',', '.')) : '0' ?>"></label>
+    <?php $tam = tamanos_de($p); $tamFilas = $tam['v'] ?? []; $tamFilas = array_merge($tamFilas, array_fill(0, max(1, 3 - count($tamFilas)), ['t' => '', 'p' => 0])); ?>
+    <fieldset class="tamanos js-tamanos">
+      <legend>Tamaños con precio (opcional)</legend>
+      <p class="sub nota">Para productos que cambian de precio según la cantidad de rosas u otra opción. En la página el cliente elige el tamaño y el precio cambia. Con tamaños, el precio de arriba se toma del tamaño marcado como «Se muestra primero». Deje las filas vacías si el producto tiene un solo precio.</p>
+      <label class="tam-lbl">Nombre del selector<input name="tam_l" maxlength="20" value="<?= e($tam['l'] ?? 'Rosas') ?>" placeholder="Rosas"></label>
+      <div class="tam-cab" aria-hidden="true"><span>Tamaño</span><span>Precio</span><span>Se muestra primero</span><span></span></div>
+      <div class="tam-filas js-tam-filas">
+        <?php foreach ($tamFilas as $k => $o): ?>
+        <div class="tam-fila">
+          <label><span class="vh">Tamaño</span><input name="tam_t[]" maxlength="40" value="<?= e($o['t']) ?>" placeholder="Ej.: 12 rosas"></label>
+          <label><span class="vh">Precio</span><input name="tam_p[]" inputmode="numeric" pattern="[0-9.\s$]*" value="<?= $o['p'] ? e(number_format((int)$o['p'], 0, ',', '.')) : '' ?>" placeholder="170.000"></label>
+          <label class="tam-def"><input type="radio" name="tam_d" value="<?= $k ?>"<?= $tam && $k === $tam['d'] ? ' checked' : '' ?>><span class="vh">Se muestra primero</span></label>
+          <button type="button" class="btn-sec tam-quitar js-tam-quitar" aria-label="Quitar este tamaño">×</button>
+        </div>
+        <?php endforeach; ?>
+      </div>
+      <button type="button" class="btn-sec js-tam-agregar">+ Agregar tamaño</button>
+    </fieldset>
     <label>Colección
       <select name="coleccion" class="js-col">
         <?php foreach ($cols as $c): ?><option<?= $c === $p['coleccion'] ? ' selected' : '' ?>><?= e($c) ?></option><?php endforeach; ?>
@@ -133,8 +167,11 @@ cabecera($id ? 'Editar ' . $p['nombre'] : 'Nuevo producto', 'productos.php');
     <div class="vista">
       <img class="js-vista" src="<?= $p['imagen'] ? '/' . e($p['imagen']) . '.jpg' : '/img/logo-mahe-252.png' ?>" alt="" width="800" height="1000">
       <p class="vista-col"><?= e($p['coleccion'] ?: 'Colección') ?></p>
-      <p class="vista-n"><b><?= e($p['nombre'] ?: 'Nombre del producto') ?></b><span><?= e(precio_txt((int)$p['precio'])) ?></span></p>
+      <p class="vista-n"><b><?= e($p['nombre'] ?: 'Nombre del producto') ?></b><span><?= e(precio_txt(($t0 = tamanos_de($p)) ? $t0['v'][$t0['d']]['p'] : (int)$p['precio'])) ?></span></p>
       <p class="sub"><?= e($p['descripcion']) ?></p>
+      <?php if ($tam = tamanos_de($p)): ?>
+        <p class="vista-tam"><span><?= e($tam['l'] ?? 'Rosas') ?></span><?php foreach ($tam['v'] as $k => $o): ?><b<?= $k === $tam['d'] ? ' class="on"' : '' ?> title="<?= e(cop($o['p'])) ?>"><?= e($o['t']) ?></b><?php endforeach; ?></p>
+      <?php endif; ?>
     </div>
     <?php if ($id): ?>
       <h2>Eliminar</h2>

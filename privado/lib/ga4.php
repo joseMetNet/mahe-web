@@ -58,15 +58,15 @@ function ga4_lote(array $reportes): array {
     return $res;
 }
 
-/* Todas las cifras del tablero para los últimos $dias días (con caché de 1 hora) */
-function ga4_tablero(int $dias): array {
-    $clave = 'ga4_tablero_' . $dias;
+/* Todas las cifras del tablero entre dos fechas (Y-m-d, con caché de 1 hora) */
+function ga4_tablero(string $desde, string $hasta): array {
+    $clave = 'ga4_tablero_' . $desde . '_' . $hasta;
     if ($c = cache_get($clave)) return $c;
-    $rango = [['startDate' => $dias . 'daysAgo', 'endDate' => 'today']];
+    $rango = [['startDate' => $desde, 'endDate' => $hasta]];
     $m = fn(...$n) => array_map(fn($x) => ['name' => $x], $n);
     [$tot, $dia, $canal, $disp, $ev] = ga4_lote([
         ['dateRanges' => $rango, 'metrics' => $m('activeUsers', 'newUsers', 'sessions', 'screenPageViews', 'engagementRate', 'averageSessionDuration')],
-        ['dateRanges' => $rango, 'dimensions' => $m('date'), 'metrics' => $m('activeUsers', 'sessions'), 'orderBys' => [['dimension' => ['dimensionName' => 'date']]], 'limit' => 120],
+        ['dateRanges' => $rango, 'dimensions' => $m('date'), 'metrics' => $m('activeUsers', 'sessions'), 'orderBys' => [['dimension' => ['dimensionName' => 'date']]], 'limit' => 800],
         ['dateRanges' => $rango, 'dimensions' => $m('sessionDefaultChannelGroup'), 'metrics' => $m('sessions'), 'orderBys' => [['metric' => ['metricName' => 'sessions'], 'desc' => true]], 'limit' => 8],
         ['dateRanges' => $rango, 'dimensions' => $m('deviceCategory'), 'metrics' => $m('activeUsers'), 'orderBys' => [['metric' => ['metricName' => 'activeUsers'], 'desc' => true]]],
         ['dateRanges' => $rango, 'dimensions' => $m('eventName'), 'metrics' => $m('eventCount'),
@@ -81,7 +81,14 @@ function ga4_tablero(int $dias): array {
     $eventos = [];
     foreach ($ev as $f) $eventos[$f['d'][0]] = (int)$f['m'][0];
     $porDia = [];
-    foreach ($dia as $f) $porDia[substr($f['d'][0], 6, 2) . '/' . substr($f['d'][0], 4, 2)] = (int)$f['m'][0];
+    /* Por día; en rangos de más de tres meses, por mes */
+    $porMes = (strtotime($hasta) - strtotime($desde)) / 86400 > 91;
+    $meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    foreach ($dia as $f) {
+        $d = $f['d'][0];
+        $k = $porMes ? $meses[(int)substr($d, 4, 2) - 1] . ' ' . substr($d, 2, 2) : substr($d, 6, 2) . '/' . substr($d, 4, 2);
+        $porDia[$k] = ($porDia[$k] ?? 0) + (int)$f['m'][0];
+    }
     $lista = fn($filas) => array_map(fn($f) => [$f['d'][0], (int)$f['m'][0]], $filas);
     $res = [
         'usuarios' => (int)$t[0], 'nuevos' => (int)$t[1], 'sesiones' => (int)$t[2], 'vistas' => (int)$t[3],

@@ -12,7 +12,7 @@
   }
   document.addEventListener('submit', function (e) {
     e.preventDefault(); e.stopImmediatePropagation();
-    avisar('Demostración: en el panel real esta acción se guarda en la base de datos.');
+    avisar(e.target.classList.contains('rango') ? 'Demostración: en el panel real se muestran las cifras entre esas dos fechas. Aquí puede usar 7, 30 o 90 días.' : 'Demostración: en el panel real esta acción se guarda en la base de datos.');
   }, true);
   document.querySelectorAll('a[href="#"]').forEach(function (a) {
     a.addEventListener('click', function (e) { e.preventDefault(); avisar('Demostración: esta opción funciona en el panel instalado en BanaHosting.'); });
