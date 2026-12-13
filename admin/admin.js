@@ -57,43 +57,42 @@
     });
     function fin() { var dt = new DataTransfer(); listas.forEach(function (f) { if (f) dt.items.add(f); }); fotos.files = dt.files; }
   });
-  // Productos: tamaños con precio (agregar y quitar filas)
-  var tam = document.querySelector('.js-tam-filas'), tamMas = document.querySelector('.js-tam-agregar');
-  var precio = document.querySelector('.js-precio'), precioNota = document.querySelector('.js-precio-nota'), precioOrig = precio ? precio.value : '';
-  /* Con 2 o más tamaños llenos, el precio general se toma del tamaño principal y queda bloqueado */
-  function tamNumerar() {
-    var filas = Array.prototype.slice.call(tam.querySelectorAll('.tam-fila')), llenas = [];
-    filas.forEach(function (f, i) {
-      var r = f.querySelector('input[type=radio]'), t = f.querySelector('input[name="tam_t[]"]').value.trim(), pv = f.querySelector('input[name="tam_p[]"]').value.replace(/\D/g, '');
-      r.value = String(i); r.disabled = !(t && pv); if (r.disabled) r.checked = false; else llenas.push(f);
-    });
-    var activo = llenas.length >= 2;
-    if (activo && !tam.querySelector('input[type=radio]:checked')) llenas[0].querySelector('input[type=radio]').checked = true;
-    if (!activo) llenas.forEach(function (f) { f.querySelector('input[type=radio]').checked = false; });
-    if (precio) {
-      var marcada = tam.querySelector('input[type=radio]:checked');
-      precio.readOnly = activo;
-      if (activo && marcada) precio.value = Number(marcada.closest('.tam-fila').querySelector('input[name="tam_p[]"]').value.replace(/\D/g, '')).toLocaleString('es-CO');
-      else if (!activo && precioNota && !precioNota.hidden) precio.value = precioOrig;
-      if (precioNota) precioNota.hidden = !activo;
-    }
+  // Productos: tamaños con precio. Con tamaños, el precio general se inhabilita y toma el menor precio
+  var tam = document.querySelector('.js-tam-filas'), tamMas = document.querySelector('.js-tam-agregar'), tamOn = document.querySelector('.js-tam-on'),
+      tamCuerpo = document.querySelector('.js-tam-cuerpo'), precio = document.querySelector('.js-precio'), precioNota = document.querySelector('.js-precio-nota');
+  var num = function (v) { return Number(String(v).replace(/\D/g, '')) || 0; };
+  function tamActualizar() {
+    var on = tamOn.checked;
+    tamCuerpo.hidden = !on;
+    if (!precio) return;
+    precio.readOnly = on;
+    if (precioNota) precioNota.hidden = !on;
+    if (on) {
+      var min = 0;
+      tam.querySelectorAll('.tam-fila').forEach(function (f) {
+        var pv = num(f.querySelector('input[name="tam_p[]"]').value), t = f.querySelector('input[name="tam_t[]"]').value.trim();
+        if (t && pv && (!min || pv < min)) min = pv;
+      });
+      precio.value = min ? min.toLocaleString('es-CO') : '';
+    } else precio.value = precio.getAttribute('data-general') || '0';
   }
   function tamQuitar(b) {
     b.addEventListener('click', function () {
       var fila = b.closest('.tam-fila');
       if (tam.querySelectorAll('.tam-fila').length > 1) fila.remove();
-      else fila.querySelectorAll('input:not([type=radio])').forEach(function (i) { i.value = ''; });
-      tamNumerar();
+      else fila.querySelectorAll('input').forEach(function (i) { i.value = ''; });
+      tamActualizar();
     });
   }
-  if (tam && tamMas) {
+  if (tam && tamMas && tamOn && tamCuerpo) {
     tam.querySelectorAll('.js-tam-quitar').forEach(tamQuitar);
-    tam.addEventListener('input', tamNumerar); tam.addEventListener('change', tamNumerar);
-    tamNumerar();
+    tam.addEventListener('input', tamActualizar);
+    tamOn.addEventListener('change', function () { tamActualizar(); if (tamOn.checked) tam.querySelector('input').focus(); });
+    if (precio) precio.addEventListener('input', function () { if (!tamOn.checked) precio.setAttribute('data-general', precio.value); });
     tamMas.addEventListener('click', function () {
       var filas = tam.querySelectorAll('.tam-fila'), nueva = filas[filas.length - 1].cloneNode(true);
-      nueva.querySelectorAll('input').forEach(function (i) { if (i.type === 'radio') i.checked = false; else i.value = ''; });
-      tam.appendChild(nueva); tamQuitar(nueva.querySelector('.js-tam-quitar')); tamNumerar();
+      nueva.querySelectorAll('input').forEach(function (i) { i.value = ''; });
+      tam.appendChild(nueva); tamQuitar(nueva.querySelector('.js-tam-quitar'));
       nueva.querySelector('input').focus();
     });
   }

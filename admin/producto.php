@@ -35,21 +35,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($col === '' || mb_strlen($col) > 60) $errores[] = 'Elija o escriba la colección (máximo 60 caracteres).';
         if (mb_strlen($desc) > 300) $errores[] = 'La descripción es muy larga (máximo 300 caracteres).';
         if ($precio > 50000000) $errores[] = 'Revise el precio.';
-        /* Tamaños o presentaciones (opcional): cada fila es un nombre y su precio; una queda marcada como la que se muestra primero */
+        /* Tamaños (opcional): solo si se marca «Este producto tiene tamaños». Por defecto se muestra el de menor precio */
+        $tamOn = !empty($_POST['tam_on']);
         $tamLbl = trim(preg_replace('/\s+/', ' ', (string)($_POST['tam_l'] ?? '')));
-        $tamT = (array)($_POST['tam_t'] ?? []); $tamP = (array)($_POST['tam_p'] ?? []); $tamD = (int)($_POST['tam_d'] ?? 0);
+        $tamT = (array)($_POST['tam_t'] ?? []); $tamP = (array)($_POST['tam_p'] ?? []);
         $tamV = []; $tamDef = 0;
-        foreach ($tamT as $k => $t) {
-            $t = trim(preg_replace('/\s+/', ' ', (string)$t)); $pv = (int)preg_replace('/\D/', '', (string)($tamP[$k] ?? ''));
-            if ($t === '' && !$pv) continue;
-            if ($t === '' || mb_strlen($t) > 40) { $errores[] = 'Cada tamaño necesita un nombre corto (máximo 40 caracteres), por ejemplo «12 rosas».'; break; }
-            if ($pv <= 0 || $pv > 50000000) { $errores[] = 'Escriba el precio de «' . $t . '».'; break; }
-            if ((int)$k === $tamD) $tamDef = count($tamV);
-            $tamV[] = ['t' => $t, 'p' => $pv];
+        if ($tamOn) {
+            foreach ($tamT as $k => $t) {
+                $t = trim(preg_replace('/\s+/', ' ', (string)$t)); $pv = (int)preg_replace('/\D/', '', (string)($tamP[$k] ?? ''));
+                if ($t === '' && !$pv) continue;
+                if ($t === '' || mb_strlen($t) > 40) { $errores[] = 'Cada tamaño necesita un nombre corto (máximo 40 caracteres), por ejemplo «12 rosas».'; break; }
+                if ($pv <= 0 || $pv > 50000000) { $errores[] = 'Escriba el precio de «' . $t . '».'; break; }
+                if ($tamV && $pv < $tamV[$tamDef]['p']) $tamDef = count($tamV);
+                $tamV[] = ['t' => $t, 'p' => $pv];
+            }
+            if (count($tamV) < 2) $errores[] = 'Agregue al menos dos tamaños con su precio, o desmarque «Este producto tiene tamaños».';
+            if (mb_strlen($tamLbl) > 20) $errores[] = 'El nombre del selector es muy largo (máximo 20 caracteres).';
         }
-        if (count($tamV) === 1) $errores[] = 'Para usar tamaños agregue al menos dos; si solo hay uno, deje la sección vacía y use el precio normal.';
-        if (mb_strlen($tamLbl) > 20) $errores[] = 'El nombre del selector es muy largo (máximo 20 caracteres).';
-        $tamJson = count($tamV) >= 2 ? json_encode(['l' => $tamLbl ?: 'Rosas', 'v' => $tamV, 'd' => $tamDef], JSON_UNESCAPED_UNICODE) : null;
+        $tamJson = $tamOn && count($tamV) >= 2 ? json_encode(['l' => $tamLbl ?: 'Rosas', 'v' => $tamV, 'd' => $tamDef], JSON_UNESCAPED_UNICODE) : null;
         if ($tamJson) $precio = $tamV[$tamDef]['p'];
         $hayFoto = isset($_FILES['foto']) && ($_FILES['foto']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
         if (!$id && !$hayFoto) $errores[] = 'Suba una foto del producto.';
@@ -117,30 +120,27 @@ cabecera($id ? 'Editar ' . $p['nombre'] : 'Nuevo producto', 'productos.php');
   <form class="caja form" method="post" enctype="multipart/form-data" action="producto.php<?= $id ? '?id=' . $id : '' ?>">
     <?= csrf_campo() ?>
     <label>Nombre<input name="nombre" required maxlength="120" value="<?= e($p['nombre']) ?>"></label>
-    <?php $conTam = (bool)tamanos_de($p); ?>
-    <label>Precio en pesos (0 = «Precio a consultar»)<input name="precio" class="js-precio" inputmode="numeric" pattern="[0-9.\s$]*" value="<?= $p['precio'] ? e(number_format((int)$p['precio'], 0, ',', '.')) : '0' ?>"<?= $conTam ? ' readonly' : '' ?>></label>
-    <p class="sub nota precio-nota js-precio-nota"<?= $conTam ? '' : ' hidden' ?>>Este producto tiene tamaños: el cliente paga el precio del tamaño que elija. Este valor se llena solo con el precio del tamaño principal y es el que aparece al cargar la página.</p>
-    <?php $tam = tamanos_de($p); $tamFilas = $tam['v'] ?? []; $tamFilas = array_merge($tamFilas, array_fill(0, max(1, 3 - count($tamFilas)), ['t' => '', 'p' => 0])); ?>
+    <?php $tam = tamanos_de($p); $conTam = (bool)$tam; $tamFilas = $tam['v'] ?? []; $tamFilas = array_merge($tamFilas, array_fill(0, max(1, 3 - count($tamFilas)), ['t' => '', 'p' => 0])); ?>
+    <label>Precio en pesos (0 = «Precio a consultar»)<input name="precio" class="js-precio" inputmode="numeric" pattern="[0-9.\s$]*" value="<?= $p['precio'] ? e(number_format((int)$p['precio'], 0, ',', '.')) : '0' ?>" data-general="<?= e(number_format((int)$p['precio'], 0, ',', '.')) ?>"<?= $conTam ? ' readonly' : '' ?>></label>
+    <p class="sub nota precio-nota js-precio-nota"<?= $conTam ? '' : ' hidden' ?>>Este producto tiene tamaños: el precio general queda inhabilitado y la página muestra por defecto el tamaño de menor precio.</p>
     <fieldset class="tamanos js-tamanos">
-      <legend>Tamaños con precio (opcional)</legend>
-      <p class="sub nota">Úselo cuando el precio cambia según la cantidad de rosas u otra opción.</p>
-      <ul class="tam-reglas">
-        <li><b>Con dos o más tamaños:</b> en la página el cliente elige el tamaño y se cobra el precio de ese tamaño. El «Precio en pesos» de arriba ya no se usa: se reemplaza por el del tamaño marcado como principal.</li>
-        <li><b>Sin tamaños (filas vacías):</b> se cobra el «Precio en pesos» de arriba.</li>
-      </ul>
-      <label class="tam-lbl">Nombre del selector<input name="tam_l" maxlength="20" value="<?= e($tam['l'] ?? 'Rosas') ?>" placeholder="Rosas"></label>
-      <div class="tam-cab" aria-hidden="true"><span>Tamaño</span><span>Precio</span><span>Principal</span><span></span></div>
-      <div class="tam-filas js-tam-filas">
-        <?php foreach ($tamFilas as $k => $o): ?>
-        <div class="tam-fila">
-          <label><span class="vh">Tamaño</span><input name="tam_t[]" maxlength="40" value="<?= e($o['t']) ?>" placeholder="Ej.: 12 rosas"></label>
-          <label><span class="vh">Precio</span><input name="tam_p[]" inputmode="numeric" pattern="[0-9.\s$]*" value="<?= $o['p'] ? e(number_format((int)$o['p'], 0, ',', '.')) : '' ?>" placeholder="170.000"></label>
-          <label class="tam-def"><input type="radio" name="tam_d" value="<?= $k ?>"<?= $tam && $k === $tam['d'] ? ' checked' : '' ?><?= $tam ? '' : ' disabled' ?>><span class="vh">Tamaño principal (el que aparece al cargar la página)</span></label>
-          <button type="button" class="btn-sec tam-quitar js-tam-quitar" aria-label="Quitar este tamaño">×</button>
+      <legend>Tamaños</legend>
+      <label class="check"><input type="checkbox" name="tam_on" value="1" class="js-tam-on"<?= $conTam ? ' checked' : '' ?>> Este producto tiene tamaños (por ejemplo, cantidad de rosas)</label>
+      <div class="tam-cuerpo js-tam-cuerpo"<?= $conTam ? '' : ' hidden' ?>>
+        <p class="sub nota">El cliente elige el tamaño en la página y paga el precio de ese tamaño. Agregue al menos dos.</p>
+        <label class="tam-lbl">Nombre del selector<input name="tam_l" maxlength="20" value="<?= e($tam['l'] ?? 'Rosas') ?>" placeholder="Rosas"></label>
+        <div class="tam-cab" aria-hidden="true"><span>Tamaño</span><span>Precio</span><span></span></div>
+        <div class="tam-filas js-tam-filas">
+          <?php foreach ($tamFilas as $o): ?>
+          <div class="tam-fila">
+            <label><span class="vh">Tamaño</span><input name="tam_t[]" maxlength="40" value="<?= e($o['t']) ?>" placeholder="Ej.: 12 rosas"></label>
+            <label><span class="vh">Precio</span><input name="tam_p[]" inputmode="numeric" pattern="[0-9.\s$]*" value="<?= $o['p'] ? e(number_format((int)$o['p'], 0, ',', '.')) : '' ?>" placeholder="170.000"></label>
+            <button type="button" class="btn-sec tam-quitar js-tam-quitar" aria-label="Quitar este tamaño">×</button>
+          </div>
+          <?php endforeach; ?>
         </div>
-        <?php endforeach; ?>
+        <button type="button" class="btn-sec js-tam-agregar">+ Agregar tamaño</button>
       </div>
-      <button type="button" class="btn-sec js-tam-agregar">+ Agregar tamaño</button>
     </fieldset>
     <label>Colección
       <select name="coleccion" class="js-col">

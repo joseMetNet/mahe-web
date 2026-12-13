@@ -103,28 +103,26 @@ code{background:var(--marfil);padding:1px 6px;border-radius:6px}
 .tamanos{border:1px solid #e2dccf;border-radius:8px;padding:12px 14px;margin:0;display:flex;flex-direction:column;gap:10px}
 .tamanos legend{font-weight:600;padding:0 6px}
 .tamanos .tam-lbl{max-width:240px}
-.tam-cab,.tam-fila{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px) 92px 40px;gap:8px;align-items:center}
+.tam-cab,.tam-fila{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,170px) 40px;gap:8px;align-items:center}
 .tam-cab{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--sub)}
-.tam-cab span:nth-child(3){text-align:center}
+
 .tam-filas{display:flex;flex-direction:column;gap:8px}
-.form .tam-def{flex-direction:row;justify-content:center;align-items:center}
-.tam-def input{width:18px;height:18px;margin:0;accent-color:var(--verde)}
 .tam-quitar{padding:6px 0;width:40px;font-size:18px;line-height:1}
 .js-tam-agregar{align-self:flex-start}
 .vista-tam{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0;font-size:13px}
 .vista-tam span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--sub);margin-right:2px}
 .vista-tam b{font-weight:500;border:1px solid var(--linea);border-radius:999px;padding:3px 10px}
 .vista-tam b.on{background:var(--verde);border-color:var(--verde);color:#fff}
-@media (max-width:560px){.tam-cab{display:none}.tam-fila{grid-template-columns:minmax(0,1fr) minmax(0,110px) 28px 36px}}
+@media (max-width:560px){.tam-cab{display:none}.tam-fila{grid-template-columns:minmax(0,1fr) minmax(0,110px) 36px}}
 /* Métricas: rango de fechas */
 .rango{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;background:var(--blanco);border:1px solid var(--linea);border-radius:14px;padding:12px 14px;margin:12px 0 4px}
 .rango label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--sub)}
 .rango .btn{padding:9px 18px}
 .rango-txt{margin:0 0 0 auto;color:var(--sub);font-size:14px;align-self:center}
-.tam-reglas{margin:0;padding-left:18px;font-size:14px;color:var(--grafito);display:flex;flex-direction:column;gap:4px}
 .form input[readonly]{background:var(--marfil);color:var(--sub)}
 .precio-nota{margin-top:-6px;color:var(--verde)}
-.tam-def input:disabled{opacity:.35}
+.tam-cuerpo{display:flex;flex-direction:column;gap:10px}
+.tam-cuerpo[hidden]{display:none}
 
 /* Modo demostración */
 .demo-aviso{background:#672B3B;color:#fff;font-size:13px;text-align:center;padding:8px 14px}
