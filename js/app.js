@@ -155,12 +155,16 @@
   var movil = window.matchMedia('(max-width: 640px)').matches;
   // Celular: los filtros quedan fijos arriba solo mientras se recorre el catálogo
   var pills = $('.pills');
+  /* Celular: la franja de domicilios queda fija arriba; los filtros se ubican justo debajo */
+  var barra = $('.topbar'), alto = function () { return movil && barra ? barra.offsetHeight : 0; };
+  var medir = function () { document.documentElement.style.setProperty('--tb', alto() + 'px'); };
+  if (movil) { medir(); window.addEventListener('resize', medir); }
   if (pills && movil) {
-    var marcar = function () { pills.classList.toggle('fijo', pills.getBoundingClientRect().top <= 0.5); };
+    var marcar = function () { pills.classList.toggle('fijo', pills.getBoundingClientRect().top <= alto() + 0.5); };
     window.addEventListener('scroll', marcar, { passive: true }); marcar();
     $$('.pill', pills).forEach(function (b) { b.addEventListener('click', function () {
       pills.scrollTo({ left: b.offsetLeft - (pills.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
-      if (pills.classList.contains('fijo')) { var c = $('#catalogo .small'); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + window.scrollY - pills.offsetHeight - 8, behavior: 'smooth' }); }
+      if (pills.classList.contains('fijo')) { var c = $('#catalogo .small'); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + window.scrollY - alto() - pills.offsetHeight - 8, behavior: 'smooth' }); }
     }); });
   }
 

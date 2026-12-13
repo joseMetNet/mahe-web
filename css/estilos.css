@@ -231,3 +231,9 @@ picture{display:contents}
 /* Nosotros: la ilustración del mapa queda cuadrada y no se estira */
 .nosotros .split>picture{flex:1 1 360px;max-width:520px;min-width:0;display:block}
 .nosotros .split-img.square{display:block;width:100%;height:auto;aspect-ratio:1}
+/* Celular: franja de domicilios fija arriba y filtros debajo de ella */
+@media (max-width:640px){
+ .topbar{position:sticky;top:0;z-index:30}
+ .pills{top:var(--tb,0px)}
+ [id]{scroll-margin-top:var(--tb,0px)}
+}
