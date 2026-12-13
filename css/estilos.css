@@ -279,3 +279,9 @@ body{overflow-x:clip}
 .topbar{position:sticky;top:0;z-index:41}
 .header{top:var(--bar,0px)}
 @media (max-width:640px){.topbar{font-size:12px;padding:6px 12px;line-height:1.4}}
+/* Web: filtros del catálogo fijos debajo del encabezado mientras se recorre el catálogo */
+@media (min-width:641px){
+ .pills{position:sticky;top:var(--tb,0px);z-index:20;padding:12px 0;margin-bottom:4px}
+ .pills::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background:var(--marfil2);z-index:-1;transition:box-shadow .2s ease}
+ .pills.fijo::before{box-shadow:0 8px 14px -12px rgba(48,45,43,.4)}
+}

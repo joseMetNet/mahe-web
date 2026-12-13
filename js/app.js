@@ -177,6 +177,7 @@
   var pills = $('.pills');
   /* Encabezado fijo: se compacta al bajar; los filtros (celular) se ubican justo debajo */
   var barra = $('.header'), franja = $('.topbar'), alto = function () { return barra ? barra.offsetHeight : 0; };
+  var arriba = function () { return (franja ? franja.offsetHeight : 0) + alto(); };
   var medir = function () {
     var f = franja ? franja.offsetHeight : 0; /* la franja de domicilios también queda fija */
     document.documentElement.style.setProperty('--bar', f + 'px');
@@ -185,6 +186,7 @@
   if (barra) {
     var bajo = function () { barra.classList.toggle('bajo', window.scrollY > 40); };
     window.addEventListener('scroll', bajo, { passive: true }); bajo(); medir();
+    barra.addEventListener('transitionend', medir);
     if (window.ResizeObserver) new ResizeObserver(medir).observe(barra); else window.addEventListener('resize', medir);
   }
   var mbtn = $('.js-menu'), menu = $('#menu-principal');
@@ -195,12 +197,12 @@
     document.addEventListener('click', function (e) { if (menu.classList.contains('abierto') && !barra.contains(e.target)) menuAbrir(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.classList.contains('abierto')) { menuAbrir(false); mbtn.focus(); } });
   }
-  if (pills && movil) {
-    var marcar = function () { pills.classList.toggle('fijo', pills.getBoundingClientRect().top <= alto() + 0.5); };
+  if (pills) {
+    var marcar = function () { pills.classList.toggle('fijo', pills.getBoundingClientRect().top <= (parseFloat(getComputedStyle(pills).top) || 0) + 1); };
     window.addEventListener('scroll', marcar, { passive: true }); marcar();
     $$('.pill', pills).forEach(function (b) { b.addEventListener('click', function () {
       pills.scrollTo({ left: b.offsetLeft - (pills.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
-      if (pills.classList.contains('fijo')) { var c = $('#catalogo .small'); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + window.scrollY - alto() - pills.offsetHeight - 8, behavior: 'smooth' }); }
+      if (pills.classList.contains('fijo')) { var c = $('#catalogo .small'); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + window.scrollY - arriba() - pills.offsetHeight - 8, behavior: 'smooth' }); }
     }); });
   }
 
