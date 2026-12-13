@@ -13,7 +13,8 @@ El zip trae:
 ## 1. Versión de PHP
 
 cPanel → **MultiPHP Manager** (o «Select PHP Version») → elija **PHP 8.1 o superior** (ideal 8.2 / 8.3) para floristeriamahe.com.
-Verifique que estén activas las extensiones **pdo_mysql**, **curl**, **openssl** y **mbstring** (normalmente vienen activas).
+Verifique que estén activas las extensiones **pdo_mysql**, **curl**, **openssl**, **mbstring**, **gd** y **exif** (normalmente vienen activas; `gd` es la que procesa las fotos de los productos).
+En la pestaña **Options** de «Select PHP Version» suba `upload_max_filesize` y `post_max_size` a **16M** (el panel reduce las fotos grandes antes de subirlas, pero así no hay sorpresas).
 
 ## 2. Base de datos
 
@@ -57,6 +58,16 @@ Este buzón es el que **envía** el aviso; el aviso **llega** a los correos que 
 1. En la página, agregue un producto a «Mi selección», llene los datos, marque la autorización y toque **Enviar pedido por WhatsApp**.
 2. Debe abrirse WhatsApp con el mensaje y el código del pedido (ej. `#M7K2Q9`), llegar un correo «Nuevo pedido web #…» y aparecer el pedido en el panel.
 3. Cambie su estado a **Cancelado** para que no cuente en las ventas.
+4. En el panel → **Productos**, edite el precio de cualquier producto y recargue la página: el cambio debe verse de inmediato. Vuelva a dejar el precio como estaba.
+
+## 7b. Productos (crear, editar, ocultar y eliminar)
+
+- La primera vez que se abre la página o el panel, los productos de la web se copian solos a la base de datos. Desde ahí, **el catálogo se maneja solo desde el panel**.
+- **Nuevo producto**: nombre, precio (0 = «Precio a consultar»), colección (puede crear una nueva), descripción corta y foto. La foto se recorta sola en vertical 4:5 y se guarda en JPG y WebP en `img/productos/`.
+- **Visible / Oculto**: un clic en la lista. Ideal para productos de temporada (Navidad, Amor y amistad): se ocultan sin perderlos.
+- **Flechas ↑ ↓**: cambian el orden dentro de la colección. Las colecciones aparecen en la página en el orden de sus productos.
+- **Eliminar**: borra el producto y sus fotos subidas. No se puede deshacer.
+- La carpeta `img/productos/` debe poder escribirse (permisos 755, que es lo normal en cPanel).
 
 ## 8. Métricas de Google Analytics en el panel (opcional, gratis)
 
@@ -87,5 +98,7 @@ Si el cliente no termina de enviar el WhatsApp, el pedido igual queda registrado
 
 - Las claves están fuera de `public_html`. La carpeta `privado/` está bloqueada para la web.
 - Contraseñas cifradas, bloqueo tras 5 intentos fallidos durante 15 minutos y cierre de sesión tras 8 horas.
-- El precio de cada producto se calcula en el servidor a partir de `js/productos.js`: si cambia un precio, cámbielo solo ahí.
+- El precio de cada producto se recalcula en el servidor con la tabla de productos del panel: nadie puede cambiar un precio desde el navegador.
+- La carpeta de fotos no ejecuta código y solo acepta imágenes JPG, PNG o WebP, que se vuelven a generar en el servidor.
+- Si la base de datos falla, la página sigue funcionando con el catálogo de `index.html`.
 - Las zonas de domicilio y su costo están en `index.html` y en `privado/lib/bootstrap.php` (función `zonas`): si cambian, cámbielas en los dos.
