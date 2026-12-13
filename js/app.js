@@ -178,7 +178,7 @@
   /* Encabezado fijo: se compacta al bajar; los filtros (celular) se ubican justo debajo */
   var barra = $('.header'), franja = $('.topbar'), alto = function () { return barra ? barra.offsetHeight : 0; };
   var medir = function () {
-    var f = !movil && franja ? franja.offsetHeight : 0; /* web: la franja de domicilios también queda fija */
+    var f = franja ? franja.offsetHeight : 0; /* la franja de domicilios también queda fija */
     document.documentElement.style.setProperty('--bar', f + 'px');
     document.documentElement.style.setProperty('--tb', (f + alto()) + 'px');
   };

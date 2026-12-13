@@ -275,8 +275,7 @@ body{overflow-x:clip}
  .nav a{padding:12px 0;border-bottom:1px solid var(--linea)}
  .nav a:last-child{border-bottom:0}
 }
-/* Web: la franja de domicilios queda fija arriba y el encabezado justo debajo */
-@media (min-width:641px){
- .topbar{position:sticky;top:0;z-index:41}
- .header{top:var(--bar,0px)}
-}
+/* La franja de domicilios queda fija arriba y el encabezado justo debajo (en celular, más compacta) */
+.topbar{position:sticky;top:0;z-index:41}
+.header{top:var(--bar,0px)}
+@media (max-width:640px){.topbar{font-size:12px;padding:6px 12px;line-height:1.4}}
