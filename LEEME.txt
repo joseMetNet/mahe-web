@@ -10,8 +10,8 @@ CÓMO PUBLICARLO
 ANTES DE PUBLICAR, REEMPLACE
 - "TU-DOMINIO" por el dominio real (ej. www.floristeriamahe.com) en:
   index.html, politica-de-datos.html, 404.html, robots.txt y sitemap.xml.
-- Google Analytics: abra js/analytics.js y escriba el ID de medición en
-  GA_ID (ej. 'G-ABC123XYZ'). Mientras esté vacío, no se carga Analytics.
+- Google Analytics 4 ya está activo en js/analytics.js con la etiqueta
+  GTM-WQC7WKNC (propiedad G-EBH1FZRS9C).
 - En Vercel, vercel.json define los encabezados de seguridad y la caché.
   Si se agrega un servicio externo (mapa, chat, píxel), hay que permitirlo
   en la política de seguridad (Content-Security-Policy) de vercel.json.

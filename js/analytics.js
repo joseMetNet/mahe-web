@@ -1,12 +1,11 @@
-/* Google Analytics 4 (GA4)
-   Para activarlo, escriba el ID de medición entre las comillas, por ejemplo 'G-ABC123XYZ'.
-   Mientras esté vacío, la página no carga Google Analytics. */
+/* Google Analytics 4 (GA4) mediante la etiqueta de Google GTM-WQC7WKNC
+   (propiedad GA4 G-EBH1FZRS9C). Si se deja TAG_ID vacío, no se carga nada. */
 (function () {
   'use strict';
-  var GA_ID = '';
-  if (!GA_ID) return;
+  var TAG_ID = 'GTM-WQC7WKNC';
+  if (!TAG_ID) return;
 
-  var url = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_ID);
+  var url = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(TAG_ID);
   if (window.trustedTypes && trustedTypes.createPolicy) {
     trustedTypes.createPolicy('default', {
       createScriptURL: function (u) {
@@ -19,7 +18,6 @@
   window.dataLayer = window.dataLayer || [];
   var gtag = window.gtag = function () { window.dataLayer.push(arguments); };
   gtag('js', new Date());
-  gtag('config', GA_ID);
 
   /* Eventos de conversión: clics que llevan a un pedido o contacto */
   var num = function (t) { return Number(String(t || '').replace(/[^\d]/g, '')) || 0; };
