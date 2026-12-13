@@ -8,6 +8,8 @@
   try { sel = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { sel = {}; }
   var zona = { n: 'Manizales', v: 10000 };
   var taller = 'base', tper = 10;
+  var codigo = null;
+  function nuevoCodigo() { var a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', c = 'M', r = new Uint8Array(6); crypto.getRandomValues(r); for (var i = 0; i < 6; i++) c += a[r[i] % a.length]; return c; }
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var fmt = function (v) { return '$' + Number(v).toLocaleString('es-CO'); };
@@ -71,7 +73,7 @@
     $('.js-domi-tit').textContent = tienda ? 'Datos para recoger en tienda' : 'Datos para el domiciliario en ' + (zona.n === 'Manizales' ? 'la ciudad de Manizales' : zona.n);
     $('.js-domi-costo').textContent = tienda ? 'Recoges tu pedido en la tienda, sin costo de domicilio.' : 'El domicilio tiene un costo adicional de ' + fmt(zona.v) + ' 🚗';
     $('.js-fecha-lbl').textContent = tienda ? 'Fecha de recogida' : 'Fecha de entrega';
-    var lineas = ['Hola MAHE, quiero hacer este pedido desde la página web:', ''];
+    var lineas = ['Hola MAHE, quiero hacer este pedido desde la página web' + (codigo ? ' (pedido #' + codigo + ')' : '') + ':', ''];
     ids.forEach(function (id) { lineas.push('• ' + sel[id] + ' × ' + P[id].n + ' — ' + (P[id].p ? fmt(P[id].p * sel[id]) : 'precio a consultar')); });
     lineas.push('', 'Subtotal: ' + fmt(sub) + (pend ? ' + productos a consultar' : ''),
       'Entrega: ' + (tienda ? 'Recoger en tienda' : 'Domicilio en ' + zona.n + ' (' + fmt(zona.v) + ')'), '');
@@ -99,12 +101,30 @@
     zona = { n: b.getAttribute('data-zona'), v: Number(b.getAttribute('data-v')) }; pintar(); }); });
   ['.js-fecha', '.js-rnombre', '.js-rtel', '.js-dir', '.js-sector', '.js-indic', '.js-nombre', '.js-tel', '.js-dedic'].forEach(function (s) {
     $(s).addEventListener('input', function () { $(s).classList.remove('err'); pintar(); }); });
-  // Valida los datos obligatorios antes de abrir WhatsApp
+  // Valida los datos obligatorios, registra el pedido en el panel y abre WhatsApp
+  $('.js-acepto').addEventListener('change', function () { $('.js-acepto').closest('label').classList.remove('err'); });
   $('.js-enviar').addEventListener('click', function (e) {
     var faltan = $$('.js-form .req').filter(function (i) { return !i.closest('[hidden]') && !i.value.trim(); });
     $$('.js-form .req').forEach(function (i) { i.classList.toggle('err', faltan.indexOf(i) > -1); });
-    $('.js-falta').hidden = !faltan.length;
-    if (faltan.length) { e.preventDefault(); faltan[0].focus(); }
+    var acepta = $('.js-acepto').checked;
+    $('.js-acepto').closest('label').classList.toggle('err', !acepta);
+    var ok = !faltan.length && acepta;
+    $('.js-falta').hidden = ok;
+    if (!ok) { e.preventDefault(); (faltan[0] || $('.js-acepto')).focus(); return; }
+    codigo = nuevoCodigo();
+    pintar();
+    var v = function (s) { return ($(s).value || '').trim(); };
+    var datos = {
+      codigo: codigo, items: sel, zona: zona.n, fecha: v('.js-fecha'),
+      recibe_nombre: v('.js-rnombre'), recibe_tel: v('.js-rtel'), direccion: v('.js-dir'), sector: v('.js-sector'), indicaciones: v('.js-indic'),
+      envia_nombre: v('.js-nombre'), envia_tel: v('.js-tel'), mensaje: v('.js-dedic'),
+      anonimo: $('.js-anon').checked, acepto: acepta, web: v('.js-web')
+    };
+    try {
+      fetch('/pedidos/registrar.php', { method: 'POST', keepalive: true, credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) }).catch(function () {});
+    } catch (err) {}
+    setTimeout(function () { codigo = null; pintar(); }, 0);
   });
   $('.js-anon').addEventListener('change', pintar);
   var hoy = new Date(); var iso = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');

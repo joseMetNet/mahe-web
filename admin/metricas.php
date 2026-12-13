@@ -1,0 +1,104 @@
+<?php
+/* Panel MAHE — métricas: pedidos de la web + Google Analytics 4 */
+declare(strict_types=1);
+require __DIR__ . '/../privado/lib/admin.php';
+require __DIR__ . '/../privado/lib/ga4.php';
+requiere_login();
+
+$dias = (int)($_GET['dias'] ?? 30);
+if (!in_array($dias, [7, 30, 90], true)) $dias = 30;
+$desde = date('Y-m-d', strtotime('-' . ($dias - 1) . ' days'));
+
+// Pedidos registrados en el panel
+$st = db()->prepare("SELECT COUNT(*) n, SUM(estado <> 'cancelado') validos, SUM(CASE WHEN estado <> 'cancelado' THEN total ELSE 0 END) valor,
+    SUM(estado = 'entregado') entregados, SUM(zona = 'tienda') tienda FROM pedidos WHERE DATE(creado) >= ?");
+$st->execute([$desde]); $pk = $st->fetch();
+$st = db()->prepare("SELECT DATE(creado) d, COUNT(*) n FROM pedidos WHERE DATE(creado) >= ? GROUP BY DATE(creado)");
+$st->execute([$desde]);
+$porDiaDb = []; foreach ($st->fetchAll() as $r) $porDiaDb[$r['d']] = (int)$r['n'];
+$serie = [];
+for ($i = $dias - 1; $i >= 0; $i--) { $d = date('Y-m-d', strtotime("-$i days")); $serie[date('d/m', strtotime($d))] = $porDiaDb[$d] ?? 0; }
+$st = db()->prepare("SELECT items FROM pedidos WHERE DATE(creado) >= ? AND estado <> 'cancelado'");
+$st->execute([$desde]);
+$top = [];
+foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $j) foreach (json_decode($j, true) ?: [] as $it) $top[$it['nombre']] = ($top[$it['nombre']] ?? 0) + (int)$it['cantidad'];
+arsort($top); $top = array_slice($top, 0, 8, true);
+$st = db()->prepare("SELECT zona, COUNT(*) n FROM pedidos WHERE DATE(creado) >= ? GROUP BY zona ORDER BY n DESC");
+$st->execute([$desde]); $zonasDb = $st->fetchAll();
+
+// Google Analytics
+$ga = null; $gaError = '';
+if (ga4_configurado()) {
+    try { $ga = ga4_tablero($dias); } catch (Throwable $ex) { $gaError = $ex->getMessage(); registrar_error('GA4: ' . $gaError); }
+}
+
+$lista = function (array $filas, string $vacio = 'Sin datos') {
+    if (!$filas) return '<p class="vacio">' . e($vacio) . '</p>';
+    $max = max(array_map(fn($f) => $f[1], $filas)) ?: 1;
+    $h = '<ul class="ranking">';
+    foreach ($filas as $f) $h .= '<li><span>' . e(traducir((string)$f[0])) . '</span><b>' . number_format($f[1], 0, ',', '.') . '</b><i style="width:' . round($f[1] / $max * 100) . '%"></i></li>';
+    return $h . '</ul>';
+};
+function traducir(string $s): string {
+    return ['Direct' => 'Directo', 'Organic Search' => 'Búsqueda orgánica', 'Organic Social' => 'Redes sociales', 'Referral' => 'Otros sitios',
+        'Paid Search' => 'Búsqueda pagada', 'Paid Social' => 'Redes pagadas', 'Unassigned' => 'Sin asignar', 'Email' => 'Correo',
+        'mobile' => 'Celular', 'desktop' => 'Computador', 'tablet' => 'Tableta', '(direct)' => 'Directo', '(not set)' => 'Sin dato'][$s] ?? $s;
+}
+$min = fn(int $s) => floor($s / 60) . ' min ' . ($s % 60) . ' s';
+
+cabecera('Métricas', 'metricas.php');
+?>
+<div class="det-head"><h1>Métricas</h1>
+  <nav class="periodos" aria-label="Periodo">
+    <?php foreach ([7 => '7 días', 30 => '30 días', 90 => '90 días'] as $n => $t): ?><a href="?dias=<?= $n ?>"<?= $n === $dias ? ' class="on" aria-current="true"' : '' ?>><?= $t ?></a><?php endforeach; ?>
+  </nav>
+</div>
+
+<h2>Pedidos de la web</h2>
+<div class="kpis">
+  <div><b><?= (int)$pk['n'] ?></b><span>Pedidos armados</span></div>
+  <div><b><?= cop((int)$pk['valor']) ?></b><span>Valor estimado (sin cancelados)</span></div>
+  <div><b><?= (int)$pk['entregados'] ?></b><span>Entregados</span></div>
+  <div><b><?= (int)$pk['n'] ? cop((int)round($pk['valor'] / max(1, (int)$pk['validos']))) : '—' ?></b><span>Valor promedio</span></div>
+  <?php if ($ga): $conv = $ga['sesiones'] ? round(($ga['eventos']['generate_lead'] ?? 0) / $ga['sesiones'] * 100, 1) : 0; ?>
+  <div><b><?= number_format($conv, 1, ',', '.') ?> %</b><span>Visitas que terminan en pedido</span></div>
+  <?php endif; ?>
+</div>
+<section class="caja"><h3>Pedidos por día</h3><?= barras_svg($serie, 'Pedidos por día') ?></section>
+<div class="grid2">
+  <section class="caja"><h3>Productos más pedidos</h3><?= $lista(array_map(null, array_keys($top), array_values($top)), 'Aún no hay pedidos en este periodo') ?></section>
+  <section class="caja"><h3>Entregas por zona</h3><?= $lista(array_map(fn($z) => [$z['zona'] === 'tienda' ? 'Recoger en tienda' : $z['zona'], (int)$z['n']], $zonasDb), 'Aún no hay pedidos en este periodo') ?></section>
+</div>
+
+<h2>Visitas de la página (Google Analytics)</h2>
+<?php if (!ga4_configurado()): ?>
+  <p class="aviso">Google Analytics ya mide la página, pero el panel aún no está conectado para mostrar sus cifras. Complete la sección «ga4» de <code>mahe-config.php</code> siguiendo la guía de instalación.</p>
+<?php elseif ($gaError): ?>
+  <p class="aviso error">No se pudieron traer los datos de Google Analytics: <?= e($gaError) ?></p>
+<?php else: ?>
+  <div class="kpis">
+    <div><b><?= number_format($ga['usuarios'], 0, ',', '.') ?></b><span>Visitantes</span></div>
+    <div><b><?= number_format($ga['nuevos'], 0, ',', '.') ?></b><span>Visitantes nuevos</span></div>
+    <div><b><?= number_format($ga['sesiones'], 0, ',', '.') ?></b><span>Visitas</span></div>
+    <div><b><?= number_format($ga['vistas'], 0, ',', '.') ?></b><span>Páginas vistas</span></div>
+    <div><b><?= $ga['interaccion'] ?> %</b><span>Visitas con interacción</span></div>
+    <div><b><?= $min($ga['duracion']) ?></b><span>Tiempo promedio</span></div>
+  </div>
+  <section class="caja"><h3>Visitantes por día</h3><?= barras_svg($ga['por_dia'], 'Visitantes por día') ?></section>
+  <div class="kpis">
+    <div><b><?= (int)($ga['eventos']['generate_lead'] ?? 0) ?></b><span>Clics en «Enviar pedido» y taller</span></div>
+    <div><b><?= (int)($ga['eventos']['add_to_cart'] ?? 0) ?></b><span>Productos agregados</span></div>
+    <div><b><?= (int)($ga['eventos']['contact'] ?? 0) ?></b><span>Contactos (WhatsApp y correo)</span></div>
+    <div><b><?= (int)($ga['eventos']['click_instagram'] ?? 0) ?></b><span>Clics a Instagram</span></div>
+    <div><b><?= (int)($ga['eventos']['como_llegar'] ?? 0) ?></b><span>Clics en «Cómo llegar»</span></div>
+  </div>
+  <div class="grid2">
+    <section class="caja"><h3>Cómo llegan</h3><?= $lista($ga['canales']) ?></section>
+    <section class="caja"><h3>Desde dónde</h3><?= $lista($ga['fuentes']) ?></section>
+    <section class="caja"><h3>Productos más agregados a «Mi selección»</h3><?= $lista($ga['productos']) ?></section>
+    <section class="caja"><h3>Ciudades</h3><?= $lista($ga['ciudades']) ?></section>
+    <section class="caja"><h3>Dispositivos</h3><?= $lista($ga['dispositivos']) ?></section>
+  </div>
+  <p class="sub">Datos de Google Analytics actualizados el <?= date('d/m/Y g:i a', strtotime($ga['actualizado'])) ?>. Se refrescan cada hora.</p>
+<?php endif; ?>
+<?php pie();

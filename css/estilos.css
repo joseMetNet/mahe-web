@@ -178,3 +178,8 @@ button{font-family:var(--sans);cursor:pointer}
 .falta{color:#b3261e}
 
 picture{display:contents}
+.acepto{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;color:var(--sub);cursor:pointer}
+.acepto input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--verde);flex-shrink:0}
+.acepto a{color:var(--verde)}
+.acepto.err{color:#b3261e}
+.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
