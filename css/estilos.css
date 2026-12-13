@@ -231,9 +231,8 @@ picture{display:contents}
 /* Nosotros: la ilustración del mapa queda cuadrada y no se estira */
 .nosotros .split>picture{flex:1 1 360px;max-width:520px;min-width:0;display:block}
 .nosotros .split-img.square{display:block;width:100%;height:auto;aspect-ratio:1}
-/* Celular: franja de domicilios fija arriba y filtros debajo de ella */
+/* Celular: filtros debajo del encabezado fijo */
 @media (max-width:640px){
- .topbar{position:sticky;top:0;z-index:30}
  .pills{top:var(--tb,0px)}
  [id]{scroll-margin-top:var(--tb,0px)}
 }
@@ -253,3 +252,26 @@ picture{display:contents}
 .var-lbl{font-size:13px;color:var(--sub);margin-right:2px}
 .var{min-width:40px;padding:6px 10px;border-radius:999px;border:1px solid var(--linea);background:transparent;color:var(--grafito);font-size:13px;cursor:pointer}
 .var.on{background:var(--grafito);border-color:var(--grafito);color:#fff}
+/* Encabezado fijo arriba (web y celular); al bajar se compacta */
+.header{position:sticky;top:0;z-index:40;transition:padding .2s ease}
+.header::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background:var(--marfil);z-index:-1;transition:box-shadow .2s ease}
+.header.bajo{padding-top:10px;padding-bottom:10px}
+.header.bajo::before{box-shadow:0 8px 14px -12px rgba(48,45,43,.45)}
+body{overflow-x:clip}
+.header .logo{transition:height .2s ease}
+.header.bajo .logo{height:42px}
+[id]{scroll-margin-top:var(--tb,0px)}
+.menu-btn{display:none}
+@media (max-width:640px){
+ .header{flex-wrap:nowrap;padding-top:10px;padding-bottom:10px}
+ .header .logo{height:42px}
+ .menu-btn{display:flex;flex-direction:column;justify-content:center;gap:5px;width:44px;height:44px;padding:10px;border:1px solid var(--linea);border-radius:50%;background:transparent;cursor:pointer}
+ .menu-btn span{display:block;height:2px;background:var(--grafito);border-radius:2px;transition:transform .2s ease,opacity .2s ease}
+ .menu-btn[aria-expanded=true] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+ .menu-btn[aria-expanded=true] span:nth-child(2){opacity:0}
+ .menu-btn[aria-expanded=true] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+ .nav{display:none;position:absolute;left:0;right:0;top:100%;z-index:1;flex-direction:column;gap:0;background:var(--marfil);padding:6px 20px 14px;box-shadow:0 12px 16px -12px rgba(48,45,43,.4);font-size:16px}
+ .nav.abierto{display:flex}
+ .nav a{padding:12px 0;border-bottom:1px solid var(--linea)}
+ .nav a:last-child{border-bottom:0}
+}

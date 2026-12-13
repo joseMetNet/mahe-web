@@ -175,10 +175,22 @@
   var movil = window.matchMedia('(max-width: 640px)').matches;
   // Celular: los filtros quedan fijos arriba solo mientras se recorre el catálogo
   var pills = $('.pills');
-  /* Celular: la franja de domicilios queda fija arriba; los filtros se ubican justo debajo */
-  var barra = $('.topbar'), alto = function () { return movil && barra ? barra.offsetHeight : 0; };
+  /* Encabezado fijo: se compacta al bajar; los filtros (celular) se ubican justo debajo */
+  var barra = $('.header'), alto = function () { return barra ? barra.offsetHeight : 0; };
   var medir = function () { document.documentElement.style.setProperty('--tb', alto() + 'px'); };
-  if (movil) { medir(); window.addEventListener('resize', medir); }
+  if (barra) {
+    var bajo = function () { barra.classList.toggle('bajo', window.scrollY > 40); };
+    window.addEventListener('scroll', bajo, { passive: true }); bajo(); medir();
+    if (window.ResizeObserver) new ResizeObserver(medir).observe(barra); else window.addEventListener('resize', medir);
+  }
+  var mbtn = $('.js-menu'), menu = $('#menu-principal');
+  if (mbtn && menu) {
+    var menuAbrir = function (si) { menu.classList.toggle('abierto', si); mbtn.setAttribute('aria-expanded', si ? 'true' : 'false'); mbtn.setAttribute('aria-label', si ? 'Cerrar menú' : 'Abrir menú'); };
+    mbtn.addEventListener('click', function () { menuAbrir(!menu.classList.contains('abierto')); });
+    $$('a', menu).forEach(function (l) { l.addEventListener('click', function () { menuAbrir(false); }); });
+    document.addEventListener('click', function (e) { if (menu.classList.contains('abierto') && !barra.contains(e.target)) menuAbrir(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.classList.contains('abierto')) { menuAbrir(false); mbtn.focus(); } });
+  }
   if (pills && movil) {
     var marcar = function () { pills.classList.toggle('fijo', pills.getBoundingClientRect().top <= alto() + 0.5); };
     window.addEventListener('scroll', marcar, { passive: true }); marcar();
