@@ -1,0 +1,209 @@
+<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Pedidos · Panel MAHE</title><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="admin.css"><script src="admin.js" defer></script><script src="demo.js" defer></script></head><body><div class="demo-aviso">Modo demostración: datos de ejemplo. Los cambios no se guardan; en BanaHosting el panel funciona con la base de datos real.</div><header class="top"><a href="index.html" class="marca"><img src="/img/logo-mahe-168.webp" alt="MAHE" width="84" height="58"><span>Panel</span></a><nav><a href="index.html" class="on" aria-current="page">Pedidos</a><a href="productos.html">Productos</a><a href="metricas.html">Métricas</a><a href="cuenta.html">Mi cuenta</a></nav><form method="post" action="salir.php" class="salir"><input type="hidden" name="csrf" value="797dbd56831635fd01596dc9a5e60e6b56d5270a551c32acfe1870a7a9af32e6"><button type="submit">Salir</button></form></header><main class="wrap"><h1>Pedidos</h1>
+<div class="kpis">
+  <div><b>3</b><span>Por confirmar</span></div>
+  <div><b>0</b><span>Entregas para hoy</span></div>
+  <div><b>0</b><span>Pedidos hoy</span></div>
+  <div><b>5</b><span>Últimos 7 días</span></div>
+  <div><b>13</b><span>Este mes</span></div>
+  <div><b>$4.410.000</b><span>Valor estimado del mes</span></div>
+</div>
+
+<form class="filtros" method="get">
+  <label>Buscar<input type="search" name="q" value="" placeholder="Código, nombre, teléfono, producto"></label>
+  <label>Estado<select name="estado"><option value="">Todos</option>
+    <option value="nuevo">Nuevo</option><option value="confirmado">Confirmado</option><option value="entregado">Entregado</option><option value="cancelado">Cancelado</option>  </select></label>
+  <label>Fechas de<select name="por"><option value="pedido">Pedido</option><option value="entrega">Entrega</option></select></label>
+  <label>Desde<input type="date" name="desde" value=""></label>
+  <label>Hasta<input type="date" name="hasta" value=""></label>
+  <button class="btn" type="submit">Filtrar</button>
+  <a class="btn-sec" href="index.html">Limpiar</a>
+  <a class="btn-sec" href="#">Exportar a Excel</a>
+</form>
+
+<p class="sub">18 pedidos</p>
+<div class="tabla-wrap"><table class="tabla">
+  <thead><tr><th>Pedido</th><th>Fecha</th><th>Entrega</th><th>Envía</th><th>Recibe</th><th>Productos</th><th class="num">Total</th><th>Estado</th></tr></thead>
+  <tbody>
+      <tr>
+      <td><a href="pedido_id-7.html" class="cod">#MU4KHVM</a></td>
+      <td>11/12/2026 11:23 pm</td>
+      <td>12/12/2026<br><small>Recoge en tienda</small></td>
+      <td>Andrés Castaño<br><small>3178061052</small></td>
+      <td>—</td>
+      <td>1× Revelación, 1× Aura Rosas, 1× Tarjeta pétalo de amor</td>
+      <td class="num">$510.000</td>
+      <td><span class="est est-nuevo">Nuevo</span></td>
+    </tr>
+      <tr>
+      <td><a href="pedido_id-18.html" class="cod">#MNPBSPU</a></td>
+      <td>09/12/2026 9:00 am</td>
+      <td>12/12/2026<br><small>Manizales</small></td>
+      <td>Simón Agudelo<br><small>3117592411</small></td>
+      <td>Paula Restrepo</td>
+      <td>1× Delicadeza Rosas</td>
+      <td class="num">$240.000</td>
+      <td><span class="est est-confirmado">Confirmado</span></td>
+    </tr>
+      <tr>
+      <td><a href="pedido_id-14.html" class="cod">#MBPZKBV</a></td>
+      <td>09/12/2026 7:13 am</td>
+      <td>10/12/2026<br><small>Recoge en tienda</small></td>
+      <td>Esteban Gallego<br><small>3112215229</small></td>
+      <td>—</td>
+      <td>1× Refugio primaveral grande, 1× Tarjeta pétalo de amor</td>
+      <td class="num">$440.000</td>
+      <td><span class="est est-entregado">Entregado</span></td>
+    </tr>
+      <tr>
+      <td><a href="pedido_id-17.html" class="cod">#M73FLLJ</a></td>
+      <td>08/12/2026 2:10 am</td>
+      <td>11/12/2026<br><small>Villamaría</small></td>
+      <td>Esteban Gallego<br><small>3147030900</small></td>
+      <td>Laura Gómez</td>
+      <td>1× Inolvidable</td>
+      <td class="num">$260.000</td>
+      <td><span class="est est-cancelado">Cancelado</span></td>
+    </tr>
+      <tr>
+      <td><a href="pedido_id-21.html" class="cod">#M5EPVHK</a></td>
+      <td>07/12/2026 1:52 am</td>
+      <td>08/12/2026<br><small>Manizales</small></td>
+      <td>Daniel Montoya<br><small>3129472579</small></td>
+      <td>Catalina Salazar</td>
+      <td>1× Vibrante, 1× Frutero Esplendor</td>
+      <td class="num">$660.000</td>
+      <td><span class="est est-entregado">Entregado</span></td>
+    </tr>
+      <tr>
+      <td><a href="pedido_id-11.html" class="cod">#MJ5T4Y2</a></td>
+      <td>06/12/2026 2:35 am</td>
+      <td>08/12/2026<br><small>Manizales</small></td>
+      <td>Santiago Pérez<br><small>3165090595</small></td>
+      <td>Camila Duque <span class="tag">Anónimo</span></td>
+      <td>1× Inolvidable, 1× Devoción</td>
+      <td class="num">$440.000</td>
+      <td><span class="est est-entregado">Entregado</span></td>
+    </tr>
+      <tr>
+      <td><a href="pedido_id-12.html" class="cod">#MD73333</a></td>
+      <td>04/12/2026 8:51 am</td>
+      <td>05/12/2026<br><small>Manizales</small></td>
+      <td>Mateo Zapata<br><small>3159139937</small></td>
+      <td>Valentina Ríos <span class="tag">Anónimo</span></td>
+      <td>1× Lazos de Amor, 1× Esfera en rosas</td>
+      <td class="num">$580.000</td>
+      <td><span class="est est-entregado">Entregado</span></td>
+    </tr>
+      <tr>
+      <td><a href="pedido_id-9.html" class="cod">#MK94CEW</a></td>
+      <td>03/12/2026 11:56 pm</td>
+      <td>05/12/2026<br><small>Recoge en tienda</small></td>
+      <td>Juan Pablo Arias<br><small>3193320964</small></td>
+      <td>—</td>
+      <td>1× Delicadeza Primaveral</td>
+      <td class="num">$300.000</td>
+      <td><span class="est est-cancelado">Cancelado</span></td>
+    </tr>
+      <tr>
+      <td><a href="pedido_id-6.html" class="cod">#MDPCF54</a></td>
+      <td>03/12/2026 6:35 am</td>
+      <td>05/12/2026<br><small>Manizales</small></td>
+      <td>Mateo Zapata<br><small>3184641177</small></td>
+      <td>Valentina Ríos</td>
+      <td>1× Encanto</td>
+      <td class="num">$260.000</td>
+      <td><span class="est est-nuevo">Nuevo</span></td>
+    </tr>
+      <tr>
+      <td><a href="pedido_id-8.html" class="cod">#M5W77ZV</a></td>
+      <td>02/12/2026 7:25 am</td>
+      <td>05/12/2026<br><small>Manizales</small></td>
+      <td>Tomás Valencia<br><small>3166453392</small></td>
+      <td>Camila Duque</td>
+      <td>1× Navidad Encantada, 1× Tarjeta pétalo de amor</td>
+      <td class="num">$180.000</td>
+      <td><span class="est est-nuevo">Nuevo</span></td>
+    </tr>
+      <tr>
+      <td><a href="pedido_id-19.html" class="cod">#MB6MAKM</a></td>
+      <td>02/12/2026 1:18 am</td>
+      <td>06/12/2026<br><small>Manizales</small></td>
+      <td>Juan Pablo Arias<br><small>3191580965</small></td>
+      <td>Mariana López</td>
+      <td>1× Delicadeza Primaveral, 1× Carácter</td>
+      <td class="num">$510.000</td>
+      <td><span class="est est-entregado">Entregado</span></td>
+    </tr>
+      <tr>
+      <td><a href="pedido_id-16.html" class="cod">#M8NXP8A</a></td>
+      <td>02/12/2026 1:09 am</td>
+      <td>03/12/2026<br><small>Manizales</small></td>
+      <td>Sebastián Velásquez<br><small>3195494971</small></td>
+      <td>Natalia Ospina</td>
+      <td>1× Esfera en rosas, 1× Tarjeta pétalo de amor</td>
+      <td class="num">$400.000</td>
+      <td><span class="est est-entregado">Entregado</span></td>
+    </tr>
+      <tr>
+      <td><a href="pedido_id-22.html" class="cod">#MX4NYWF</a></td>
+      <td>01/12/2026 1:50 am</td>
+      <td>04/12/2026<br><small>Manizales</small></td>
+      <td>David Hoyos<br><small>3102426922</small></td>
+      <td>Catalina Salazar</td>
+      <td>1× Devoción</td>
+      <td class="num">$190.000</td>
+      <td><span class="est est-entregado">Entregado</span></td>
+    </tr>
+      <tr>
+      <td><a href="pedido_id-20.html" class="cod">#M6BE6WN</a></td>
+      <td>28/11/2026 7:04 am</td>
+      <td>28/11/2026<br><small>Manizales</small></td>
+      <td>David Hoyos<br><small>3170224010</small></td>
+      <td>Catalina Salazar</td>
+      <td>1× Aura Hortensias, 1× Tarjeta pétalo de amor</td>
+      <td class="num">$270.000</td>
+      <td><span class="est est-entregado">Entregado</span></td>
+    </tr>
+      <tr>
+      <td><a href="pedido_id-15.html" class="cod">#MXQNR3Q</a></td>
+      <td>27/11/2026 3:02 am</td>
+      <td>01/12/2026<br><small>Manizales</small></td>
+      <td>Daniel Montoya<br><small>3134785794</small></td>
+      <td>Camila Duque</td>
+      <td>1× Eterna Base</td>
+      <td class="num">$230.000</td>
+      <td><span class="est est-entregado">Entregado</span></td>
+    </tr>
+      <tr>
+      <td><a href="pedido_id-10.html" class="cod">#MDV6U2Y</a></td>
+      <td>25/11/2026 1:56 am</td>
+      <td>25/11/2026<br><small>Villamaría</small></td>
+      <td>Santiago Pérez<br><small>3129287351</small></td>
+      <td>Laura Gómez <span class="tag">Anónimo</span></td>
+      <td>1× Origen</td>
+      <td class="num">$510.000</td>
+      <td><span class="est est-entregado">Entregado</span></td>
+    </tr>
+      <tr>
+      <td><a href="pedido_id-13.html" class="cod">#MBEP2KS</a></td>
+      <td>24/11/2026 8:54 am</td>
+      <td>26/11/2026<br><small>Manizales</small></td>
+      <td>Daniel Montoya<br><small>3164477539</small></td>
+      <td>Sofía Henao</td>
+      <td>1× Navidad Encantada, 1× Tarjeta pétalo de amor</td>
+      <td class="num">$180.000</td>
+      <td><span class="est est-entregado">Entregado</span></td>
+    </tr>
+      <tr>
+      <td><a href="pedido_id-23.html" class="cod">#MGFSTCM</a></td>
+      <td>24/11/2026 4:28 am</td>
+      <td>25/11/2026<br><small>Recoge en tienda</small></td>
+      <td>Alejandro Quintero<br><small>3117388652</small></td>
+      <td>—</td>
+      <td>1× Vibrante</td>
+      <td class="num">$250.000</td>
+      <td><span class="est est-entregado">Entregado</span></td>
+    </tr>
+    </tbody>
+</table></div>
+</main></body></html>

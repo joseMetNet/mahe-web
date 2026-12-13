@@ -1,0 +1,21 @@
+<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Métricas · Panel MAHE</title><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="admin.css"><script src="admin.js" defer></script><script src="demo.js" defer></script></head><body><div class="demo-aviso">Modo demostración: datos de ejemplo. Los cambios no se guardan; en BanaHosting el panel funciona con la base de datos real.</div><header class="top"><a href="index.html" class="marca"><img src="/img/logo-mahe-168.webp" alt="MAHE" width="84" height="58"><span>Panel</span></a><nav><a href="index.html">Pedidos</a><a href="productos.html">Productos</a><a href="metricas.html" class="on" aria-current="page">Métricas</a><a href="cuenta.html">Mi cuenta</a></nav><form method="post" action="salir.php" class="salir"><input type="hidden" name="csrf" value="797dbd56831635fd01596dc9a5e60e6b56d5270a551c32acfe1870a7a9af32e6"><button type="submit">Salir</button></form></header><main class="wrap"><div class="det-head"><h1>Métricas</h1>
+  <nav class="periodos" aria-label="Periodo">
+    <a href="metricas_dias-7.html" class="on" aria-current="true">7 días</a><a href="metricas_dias-30.html">30 días</a><a href="metricas_dias-90.html">90 días</a>  </nav>
+</div>
+
+<h2>Pedidos de la web</h2>
+<div class="kpis">
+  <div><b>5</b><span>Pedidos armados</span></div>
+  <div><b>$1.850.000</b><span>Valor estimado (sin cancelados)</span></div>
+  <div><b>2</b><span>Entregados</span></div>
+  <div><b>$462.500</b><span>Valor promedio</span></div>
+  </div>
+<section class="caja"><h3>Pedidos por día</h3><svg class="graf" viewBox="0 0 720 204" role="img" aria-label="Pedidos por día"><rect x="15.4" y="90" width="72" height="90" rx="2"><title>07/12: 1</title></rect><text x="51.4" y="196" text-anchor="middle">07/12</text><rect x="118.3" y="90" width="72" height="90" rx="2"><title>08/12: 1</title></rect><text x="154.3" y="196" text-anchor="middle">08/12</text><rect x="221.1" y="0" width="72" height="180" rx="2"><title>09/12: 2</title></rect><text x="257.1" y="196" text-anchor="middle">09/12</text><rect x="324" y="180" width="72" height="0" rx="2"><title>10/12: 0</title></rect><text x="360" y="196" text-anchor="middle">10/12</text><rect x="426.9" y="90" width="72" height="90" rx="2"><title>11/12: 1</title></rect><text x="462.9" y="196" text-anchor="middle">11/12</text><rect x="529.7" y="180" width="72" height="0" rx="2"><title>12/12: 0</title></rect><text x="565.7" y="196" text-anchor="middle">12/12</text><rect x="632.6" y="180" width="72" height="0" rx="2"><title>13/12: 0</title></rect><text x="668.6" y="196" text-anchor="middle">13/12</text></svg></section>
+<div class="grid2">
+  <section class="caja"><h3>Productos más pedidos</h3><ul class="ranking"><li><span>Tarjeta pétalo de amor</span><b>2</b><i style="width:100%"></i></li><li><span>Revelación</span><b>1</b><i style="width:50%"></i></li><li><span>Aura Rosas</span><b>1</b><i style="width:50%"></i></li><li><span>Refugio primaveral grande</span><b>1</b><i style="width:50%"></i></li><li><span>Delicadeza Rosas</span><b>1</b><i style="width:50%"></i></li><li><span>Vibrante</span><b>1</b><i style="width:50%"></i></li><li><span>Frutero Esplendor</span><b>1</b><i style="width:50%"></i></li></ul></section>
+  <section class="caja"><h3>Entregas por zona</h3><ul class="ranking"><li><span>Recoger en tienda</span><b>2</b><i style="width:100%"></i></li><li><span>Manizales</span><b>2</b><i style="width:100%"></i></li><li><span>Villamaría</span><b>1</b><i style="width:50%"></i></li></ul></section>
+</div>
+
+<h2>Visitas de la página (Google Analytics)</h2>
+  <p class="aviso">Google Analytics ya mide la página, pero el panel aún no está conectado para mostrar sus cifras. Complete la sección «ga4» de <code>mahe-config.php</code> siguiendo la guía de instalación.</p>
+</main></body></html>

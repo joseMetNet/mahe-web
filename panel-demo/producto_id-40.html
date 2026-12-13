@@ -1,0 +1,45 @@
+<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Editar Refugio primaveral mediano · Panel MAHE</title><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="admin.css"><script src="admin.js" defer></script><script src="demo.js" defer></script></head><body><div class="demo-aviso">Modo demostración: datos de ejemplo. Los cambios no se guardan; en BanaHosting el panel funciona con la base de datos real.</div><header class="top"><a href="index.html" class="marca"><img src="/img/logo-mahe-168.webp" alt="MAHE" width="84" height="58"><span>Panel</span></a><nav><a href="index.html">Pedidos</a><a href="productos.html" class="on" aria-current="page">Productos</a><a href="metricas.html">Métricas</a><a href="cuenta.html">Mi cuenta</a></nav><form method="post" action="salir.php" class="salir"><input type="hidden" name="csrf" value="797dbd56831635fd01596dc9a5e60e6b56d5270a551c32acfe1870a7a9af32e6"><button type="submit">Salir</button></form></header><main class="wrap"><p class="migas"><a href="productos.html">← Productos</a></p>
+<h1>Editar producto</h1>
+<div class="det">
+  <form class="caja form" method="post" enctype="multipart/form-data" action="producto.php?id=40">
+    <input type="hidden" name="csrf" value="797dbd56831635fd01596dc9a5e60e6b56d5270a551c32acfe1870a7a9af32e6">    <label>Nombre<input name="nombre" required maxlength="120" value="Refugio primaveral mediano"></label>
+    <label>Precio en pesos (0 = «Precio a consultar»)<input name="precio" inputmode="numeric" pattern="[0-9.\s$]*" value="300.000"></label>
+    <label>Colección
+      <select name="coleccion" class="js-col">
+        <option>Permanece</option><option>Irrepetibles</option><option>Amor y amistad</option><option>Lazos de Amor</option><option>Navidad</option><option selected>Donde todo comienza</option><option>Frutos Mahe</option><option>Nuevos comienzos</option><option>Complementos</option>        <option value="__nueva">+ Nueva colección…</option>
+      </select>
+    </label>
+    <label class="js-col-nueva" hidden>Nombre de la nueva colección<input name="coleccion_nueva" maxlength="60" value="" placeholder="Ej.: Navidad"></label>
+    <label>Descripción corta<textarea name="descripcion" rows="3" maxlength="300" placeholder="Ej.: 12 rosas con follajes.">Rosas, hortensias, astromelias y claveles en canasta tejida. Tamaño mediano.</textarea></label>
+    <label>Cambiar la foto (opcional)<input type="file" name="foto" accept="image/jpeg,image/png,image/webp" class="js-foto"></label>
+    <p class="sub nota">Se recorta sola en formato vertical (4:5), centrada. Funciona con fotos del celular.</p>
+    <fieldset class="galeria">
+      <legend>Más fotos (opcional, hasta 8)</legend>
+      <p class="sub nota">Al hacer clic en la foto del producto se abre un visor; estas fotos se ven deslizando a la derecha. No se recortan.</p>
+              <div class="gal-lista">
+                      <label class="gal-item"><img src="/img/galeria/refugio-primaveral-mediano-1-700.webp" alt="" width="120" height="150" loading="lazy"><span><input type="checkbox" name="quitar[]" value="0"> Quitar</span></label>
+                      <label class="gal-item"><img src="/img/galeria/refugio-primaveral-mediano-2-700.webp" alt="" width="120" height="150" loading="lazy"><span><input type="checkbox" name="quitar[]" value="1"> Quitar</span></label>
+                  </div>
+            <label>Agregar fotos<input type="file" name="fotos[]" accept="image/jpeg,image/png,image/webp" multiple class="js-fotos"></label>
+    </fieldset>
+    <label class="check"><input type="checkbox" name="referencia" value="1"> Mostrar la etiqueta «Imagen de referencia»</label>
+    <label class="check"><input type="checkbox" name="activo" value="1" checked> Visible en la página</label>
+    <div><button class="btn" type="submit">Guardar cambios</button></div>
+  </form>
+  <section class="caja">
+    <h2>Así se verá</h2>
+    <div class="vista">
+      <img class="js-vista" src="/img/refugio-primaveral-mediano.jpg" alt="" width="800" height="1000">
+      <p class="vista-col">Donde todo comienza</p>
+      <p class="vista-n"><b>Refugio primaveral mediano</b><span>$300.000</span></p>
+      <p class="sub">Rosas, hortensias, astromelias y claveles en canasta tejida. Tamaño mediano.</p>
+    </div>
+          <h2>Eliminar</h2>
+      <p class="sub">Si solo quiere quitarlo por un tiempo (por ejemplo, los de temporada), mejor desmarque «Visible en la página».</p>
+      <form method="post" action="producto.php?id=40" class="js-confirmar" data-confirmar="¿Eliminar «Refugio primaveral mediano»? Esta acción no se puede deshacer.">
+        <input type="hidden" name="csrf" value="797dbd56831635fd01596dc9a5e60e6b56d5270a551c32acfe1870a7a9af32e6"><input type="hidden" name="accion" value="eliminar">
+        <button type="submit" class="btn-sec peligro">Eliminar producto</button>
+      </form>
+      </section>
+</div>
+</main></body></html>

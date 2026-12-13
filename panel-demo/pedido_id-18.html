@@ -1,0 +1,48 @@
+<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Pedido #MNPBSPU · Panel MAHE</title><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="admin.css"><script src="admin.js" defer></script><script src="demo.js" defer></script></head><body><div class="demo-aviso">Modo demostración: datos de ejemplo. Los cambios no se guardan; en BanaHosting el panel funciona con la base de datos real.</div><header class="top"><a href="index.html" class="marca"><img src="/img/logo-mahe-168.webp" alt="MAHE" width="84" height="58"><span>Panel</span></a><nav><a href="index.html" class="on" aria-current="page">Pedidos</a><a href="productos.html">Productos</a><a href="metricas.html">Métricas</a><a href="cuenta.html">Mi cuenta</a></nav><form method="post" action="salir.php" class="salir"><input type="hidden" name="csrf" value="797dbd56831635fd01596dc9a5e60e6b56d5270a551c32acfe1870a7a9af32e6"><button type="submit">Salir</button></form></header><main class="wrap"><p class="migas"><a href="index.html">← Pedidos</a></p>
+<div class="det-head">
+  <h1>Pedido #MNPBSPU</h1>
+  <span class="est est-confirmado">Confirmado</span>
+  <button type="button" class="btn-sec js-imprimir">Imprimir</button>
+</div>
+<p class="sub">Recibido el 09/12/2026 a las 9:00 am</p>
+
+<div class="det">
+  <section class="caja">
+    <h2>Productos</h2>
+    <table class="tabla simple">
+              <tr><td>1 × Delicadeza Rosas</td><td class="num">$230.000</td></tr>
+            <tr class="sep"><td>Subtotal</td><td class="num">$230.000</td></tr>
+      <tr><td>Entrega</td><td class="num">$10.000</td></tr>
+      <tr class="tot"><td>Total estimado</td><td class="num">$240.000</td></tr>
+    </table>
+    <h2>Tarjeta</h2>
+    <p class="tarjeta">Feliz cumpleaños, te quiero mucho.</p>
+      </section>
+
+  <section class="caja">
+    <h2>Datos para el domiciliario</h2>
+    <dl class="datos">
+      <dt>Fecha de entrega</dt><dd>12/12/2026</dd>
+              <dt>Zona</dt><dd>Manizales ($10.000)</dd>
+        <dt>Recibe</dt><dd>Paula Restrepo</dd>
+        <dt>Teléfono</dt><dd>3132284650 · <a href="https://wa.me/573132284650?text=Hola%20Paula%20Restrepo%2C%20te%20escribimos%20de%20MAHE%20Florister%C3%ADa%3A%20tenemos%20una%20entrega%20para%20ti." target="_blank" rel="noopener">WhatsApp</a></dd>
+        <dt>Dirección</dt><dd>Calle 58 # 28-43</dd>
+        <dt>Sector</dt><dd>Milán</dd>
+        <dt>Indicaciones</dt><dd>Ninguna</dd>
+            <dt>Envía</dt><dd>Simón Agudelo</dd>
+      <dt>Teléfono</dt><dd>3117592411 · <a href="https://wa.me/573117592411?text=Hola%20Sim%C3%B3n%20Agudelo%2C%20te%20escribimos%20de%20MAHE%20Florister%C3%ADa%20sobre%20tu%20pedido%20%23MNPBSPU." target="_blank" rel="noopener">WhatsApp</a></dd>
+    </dl>
+  </section>
+
+  <section class="caja no-print">
+    <h2>Gestión</h2>
+    <form method="post" class="form">
+      <input type="hidden" name="csrf" value="797dbd56831635fd01596dc9a5e60e6b56d5270a551c32acfe1870a7a9af32e6">      <label>Estado<select name="estado">
+        <option value="nuevo">Nuevo</option><option value="confirmado" selected>Confirmado</option><option value="entregado">Entregado</option><option value="cancelado">Cancelado</option>      </select></label>
+      <label>Nota interna (solo la ve MAHE)<textarea name="nota" rows="4"></textarea></label>
+      <button class="btn" type="submit">Guardar</button>
+    </form>
+    <p class="sub">El cliente debió enviar este pedido por WhatsApp con el código #MNPBSPU. Si el mensaje no llegó, escríbele con el botón de WhatsApp.</p>
+  </section>
+</div>
+</main></body></html>
