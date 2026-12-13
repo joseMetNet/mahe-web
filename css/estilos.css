@@ -285,3 +285,11 @@ body{overflow-x:clip}
  .pills::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background:var(--marfil2);z-index:-1;transition:box-shadow .2s ease}
  .pills.fijo::before{box-shadow:0 8px 14px -12px rgba(48,45,43,.4)}
 }
+/* Web: filtros en una sola línea (si no caben, se deslizan de lado) */
+@media (min-width:641px){
+ .pills{flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;background:var(--marfil2);box-shadow:0 0 0 100vmax var(--marfil2);clip-path:inset(0 -100vmax)}
+ .pills::-webkit-scrollbar{display:none}
+ .pills::before{content:none}
+ .pills.fijo{border-bottom:1px solid var(--linea)}
+ .pill{flex:0 0 auto;white-space:nowrap;padding:7px 12px;font-size:13px}
+}
