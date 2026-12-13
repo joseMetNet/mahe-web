@@ -34,6 +34,26 @@
   function setQty(id, q) { if (q <= 0) delete sel[id]; else sel[id] = q; guardar(); pintar(); }
   $$('[data-add]').forEach(function (b) { b.addEventListener('click', function () { var id = b.getAttribute('data-add'); setQty(id, (sel[id] || 0) + 1); }); });
 
+  // Productos con tamaños: se elige la cantidad de rosas y el precio cambia
+  Object.keys(P).forEach(function (id) {
+    (P[id].v || []).forEach(function (o, k) { P[id + '~' + k] = { n: P[id].n + ' (' + o.t + ')', p: o.p, img: P[id].img }; });
+  });
+  $$('.prod').forEach(function (card) {
+    var id = card.getAttribute('data-id'), v = P[id] && P[id].v;
+    var btn = $('[data-add]', card), precio = $('.prod-price', card);
+    if (!v || !btn || !precio) return;
+    var grupo = el('div', 'prod-var'); grupo.setAttribute('role', 'group'); grupo.setAttribute('aria-label', 'Cantidad de rosas');
+    function elegir(k, repintar) {
+      $$('.var', grupo).forEach(function (b, i) { b.classList.toggle('on', i === k); b.setAttribute('aria-pressed', i === k ? 'true' : 'false'); });
+      precio.textContent = fmt(v[k].p); btn.setAttribute('data-add', id + '~' + k);
+      if (repintar) pintar();
+    }
+    grupo.append(el('span', 'var-lbl', 'Rosas'));
+    v.forEach(function (o, k) { var b = el('button', 'var', o.t.replace(/ rosas$/, '')); b.type = 'button'; b.setAttribute('aria-label', o.t); b.addEventListener('click', function () { elegir(k, true); }); grupo.append(b); });
+    btn.parentNode.insertBefore(grupo, btn);
+    elegir(P[id].d || 0, false);
+  });
+
   function pintar() {
     var ids = Object.keys(sel).filter(function (id) { return P[id]; });
     var n = 0, sub = 0, pend = false;

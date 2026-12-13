@@ -123,6 +123,7 @@ function productos_js(): string {
     foreach (productos_lista(true) as $p) {
         $o[$p['slug']] = ['n' => $p['nombre'], 'p' => (int)$p['precio'], 'img' => $p['imagen'] . '.jpg'];
         if ($g = galeria_de($p)) $o[$p['slug']]['g'] = $g;
+        if ($t = tamanos()[$p['slug']] ?? null) $o[$p['slug']] += $t;
     }
     return "/* Catálogo MAHE generado desde el panel */\nwindow.MAHE_PRODUCTOS=" . json_encode($o ?: new stdClass(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . ";\n";
 }

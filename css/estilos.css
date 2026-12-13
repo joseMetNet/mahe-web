@@ -248,3 +248,8 @@ picture{display:contents}
  .hero-mini{height:auto;z-index:1}
  .hero-main{position:absolute;top:0;right:0;bottom:60px;left:60px;width:calc(100% - 60px);height:calc(100% - 60px);aspect-ratio:auto;object-position:50% 55%}
 }
+/* Productos con tamaños: selector de cantidad de rosas */
+.prod-var{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.var-lbl{font-size:13px;color:var(--sub);margin-right:2px}
+.var{min-width:40px;padding:6px 10px;border-radius:999px;border:1px solid var(--linea);background:transparent;color:var(--grafito);font-size:13px;cursor:pointer}
+.var.on{background:var(--grafito);border-color:var(--grafito);color:#fff}

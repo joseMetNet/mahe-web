@@ -147,11 +147,30 @@ function catalogo(): array {
         require_once __DIR__ . '/catalogo.php';
         $p = [];
         foreach (productos_lista(true) as $r) $p[$r['slug']] = ['n' => $r['nombre'], 'p' => (int)$r['precio'], 'img' => $r['imagen'] . '.jpg'];
-        if ($p) return $p;
+        if ($p) return catalogo_con_tamanos($p);
     } catch (Throwable $e) { registrar_error('catalogo: ' . $e->getMessage()); }
     $txt = (string)@file_get_contents(dirname(__DIR__, 2) . '/js/productos.js');
     $ini = strpos($txt, '{'); $fin = strrpos($txt, '}');
     $p = ($ini !== false && $fin !== false) ? (json_decode(substr($txt, $ini, $fin - $ini + 1), true) ?: []) : [];
+    return catalogo_con_tamanos($p);
+}
+
+/* Tamaños (cantidad de rosas) definidos en js/productos.js: cada uno es un ítem «slug~n» con su precio */
+function tamanos(): array {
+    static $t = null;
+    if ($t !== null) return $t;
+    $txt = (string)@file_get_contents(dirname(__DIR__, 2) . '/js/productos.js');
+    $ini = strpos($txt, '{'); $fin = strrpos($txt, '}');
+    $js = ($ini !== false && $fin !== false) ? (json_decode(substr($txt, $ini, $fin - $ini + 1), true) ?: []) : [];
+    $t = [];
+    foreach ($js as $id => $x) if (!empty($x['v']) && is_array($x['v'])) $t[$id] = ['v' => $x['v'], 'd' => (int)($x['d'] ?? 0)];
+    return $t;
+}
+function catalogo_con_tamanos(array $p): array {
+    foreach (tamanos() as $id => $t) {
+        if (!isset($p[$id])) continue;
+        foreach ($t['v'] as $k => $o) $p[$id . '~' . $k] = ['n' => $p[$id]['n'] . ' (' . $o['t'] . ')', 'p' => (int)$o['p'], 'img' => $p[$id]['img']];
+    }
     return $p;
 }
 
