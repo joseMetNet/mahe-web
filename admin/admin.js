@@ -5,4 +5,33 @@
   document.querySelectorAll('form.js-confirmar').forEach(function (f) {
     f.addEventListener('submit', function (e) { if (!window.confirm(f.getAttribute('data-confirmar') || '¿Confirmar?')) e.preventDefault(); });
   });
+
+  // Productos: colección nueva
+  var sel = document.querySelector('.js-col'), nueva = document.querySelector('.js-col-nueva');
+  if (sel && nueva) sel.addEventListener('change', function () { nueva.hidden = sel.value !== '__nueva'; if (!nueva.hidden) nueva.querySelector('input').focus(); });
+
+  // Productos: vista previa y foto reducida en el navegador (para no chocar con el límite de subida del servidor)
+  var foto = document.querySelector('.js-foto'), vista = document.querySelector('.js-vista');
+  if (foto) foto.addEventListener('change', function () {
+    var f = foto.files && foto.files[0]; if (!f || !/^image\//.test(f.type)) return;
+    var lector = new FileReader();
+    lector.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        if (vista) vista.src = lector.result;
+        var max = 2000, w = img.naturalWidth, h = img.naturalHeight;
+        if (f.size < 1500000 && w <= max && h <= max) return;
+        var k = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas');
+        c.width = Math.round(w * k); c.height = Math.round(h * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(function (b) {
+          if (!b || typeof DataTransfer === 'undefined') return;
+          var dt = new DataTransfer(); dt.items.add(new File([b], (f.name || 'foto').replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }));
+          foto.files = dt.files;
+        }, 'image/jpeg', 0.9);
+      };
+      img.src = lector.result;
+    };
+    lector.readAsDataURL(f);
+  });
 })();

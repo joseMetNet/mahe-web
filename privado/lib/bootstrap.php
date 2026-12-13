@@ -79,6 +79,25 @@ function mahe_migrar(PDO $pdo): void {
         creado DATETIME NOT NULL,
         INDEX (tipo, clave, creado)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS productos (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        slug VARCHAR(80) NOT NULL UNIQUE,
+        nombre VARCHAR(120) NOT NULL,
+        precio INT UNSIGNED NOT NULL DEFAULT 0,
+        descripcion VARCHAR(300) NOT NULL DEFAULT '',
+        coleccion VARCHAR(60) NOT NULL,
+        imagen VARCHAR(160) NOT NULL DEFAULT '',
+        referencia TINYINT(1) NOT NULL DEFAULT 0,
+        activo TINYINT(1) NOT NULL DEFAULT 1,
+        orden INT NOT NULL DEFAULT 0,
+        creado DATETIME NOT NULL,
+        actualizado DATETIME NULL,
+        INDEX (activo, orden)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS ajustes (
+        clave VARCHAR(60) PRIMARY KEY,
+        valor TEXT NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     $pdo->exec("CREATE TABLE IF NOT EXISTS cache (
         clave VARCHAR(120) PRIMARY KEY,
         valor MEDIUMTEXT NOT NULL,
@@ -118,10 +137,16 @@ function cache_set(string $clave, mixed $valor, int $segundos): void {
         ->execute([$clave, json_encode($valor, JSON_UNESCAPED_UNICODE), date('Y-m-d H:i:s', time() + $segundos)]);
 }
 
-/* Catálogo: se lee de js/productos.js para que los precios salgan de un solo lugar */
+/* Catálogo: sale de la tabla productos (panel). Si la base aún no tiene productos, de js/productos.js */
 function catalogo(): array {
     static $p = null;
     if ($p !== null) return $p;
+    try {
+        require_once __DIR__ . '/catalogo.php';
+        $p = [];
+        foreach (productos_lista(true) as $r) $p[$r['slug']] = ['n' => $r['nombre'], 'p' => (int)$r['precio'], 'img' => $r['imagen'] . '.jpg'];
+        if ($p) return $p;
+    } catch (Throwable $e) { registrar_error('catalogo: ' . $e->getMessage()); }
     $txt = (string)@file_get_contents(dirname(__DIR__, 2) . '/js/productos.js');
     $ini = strpos($txt, '{'); $fin = strrpos($txt, '}');
     $p = ($ini !== false && $fin !== false) ? (json_decode(substr($txt, $ini, $fin - $ini + 1), true) ?: []) : [];

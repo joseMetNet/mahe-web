@@ -44,7 +44,7 @@ function csrf_ok(): bool {
 
 function cabecera(string $titulo, string $activo = ''): void {
     $u = usuario_actual();
-    $nav = ['index.php' => 'Pedidos', 'metricas.php' => 'Métricas', 'cuenta.php' => 'Mi cuenta'];
+    $nav = ['index.php' => 'Pedidos', 'productos.php' => 'Productos', 'metricas.php' => 'Métricas', 'cuenta.php' => 'Mi cuenta'];
     echo '<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<meta name="robots" content="noindex, nofollow"><title>' . e($titulo) . ' · Panel MAHE</title>'
         . '<link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="admin.css"><script src="admin.js" defer></script></head><body>';

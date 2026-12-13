@@ -1,0 +1,169 @@
+<?php
+/* MAHE — catálogo de productos en la base de datos: carga inicial, lectura, fotos y página pública */
+declare(strict_types=1);
+require_once __DIR__ . '/bootstrap.php';
+
+const MAHE_RAIZ = __DIR__ . '/../..';
+const MAHE_DIR_FOTOS = 'img/productos';
+
+function ajuste_get(string $clave): ?string {
+    $st = db()->prepare('SELECT valor FROM ajustes WHERE clave = ?');
+    $st->execute([$clave]);
+    $v = $st->fetchColumn();
+    return $v === false ? null : (string)$v;
+}
+function ajuste_set(string $clave, string $valor): void {
+    db()->prepare('REPLACE INTO ajustes (clave, valor) VALUES (?, ?)')->execute([$clave, $valor]);
+}
+
+/* Tarjetas que trae index.html entre <!--CAT:GRID--> y <!--/CAT:GRID--> */
+function catalogo_desde_html(): array {
+    $html = (string)@file_get_contents(MAHE_RAIZ . '/index.html');
+    if (!preg_match('/<!--CAT:GRID-->(.*?)<!--\/CAT:GRID-->/s', $html, $m)) return [];
+    preg_match_all('/<article class="prod" data-id="([^"]+)" data-col="([^"]+)">(.*?)<\/article>/s', $m[1], $arts, PREG_SET_ORDER);
+    $out = [];
+    foreach ($arts as $i => $a) {
+        $c = $a[3];
+        preg_match('/<img [^>]*src="([^"]+)\.(?:jpg|jpeg|png)"/', $c, $img);
+        preg_match('/<h3>(.*?)<\/h3>/s', $c, $n);
+        preg_match('/<span class="prod-price">(.*?)<\/span>/s', $c, $pr);
+        preg_match('/<p class="prod-desc">(.*?)<\/p>/s', $c, $d);
+        $out[] = [
+            'slug' => $a[1],
+            'coleccion' => html_entity_decode($a[2], ENT_QUOTES, 'UTF-8'),
+            'nombre' => html_entity_decode($n[1] ?? $a[1], ENT_QUOTES, 'UTF-8'),
+            'precio' => (int)preg_replace('/\D/', '', $pr[1] ?? '0'),
+            'descripcion' => html_entity_decode($d[1] ?? '', ENT_QUOTES, 'UTF-8'),
+            'imagen' => $img[1] ?? '',
+            'referencia' => str_contains($c, 'class="ref"') ? 1 : 0,
+            'orden' => ($i + 1) * 10,
+        ];
+    }
+    return $out;
+}
+
+/* La primera vez copia a la base de datos los productos que ya tiene la página */
+function catalogo_sembrar(): void {
+    if (ajuste_get('productos_cargados')) return;
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        if (!(int)$pdo->query('SELECT COUNT(*) FROM productos')->fetchColumn()) {
+            $st = $pdo->prepare('INSERT INTO productos (slug, nombre, precio, descripcion, coleccion, imagen, referencia, activo, orden, creado) VALUES (?,?,?,?,?,?,?,1,?,?)');
+            foreach (catalogo_desde_html() as $p) {
+                $st->execute([$p['slug'], $p['nombre'], $p['precio'], $p['descripcion'], $p['coleccion'], $p['imagen'], $p['referencia'], $p['orden'], ahora()]);
+            }
+        }
+        ajuste_set('productos_cargados', ahora());
+        ajuste_set('catalogo_version', (string)time());
+        $pdo->commit();
+    } catch (Throwable $e) { $pdo->rollBack(); throw $e; }
+}
+
+function productos_lista(bool $soloActivos = true): array {
+    catalogo_sembrar();
+    $sql = 'SELECT * FROM productos' . ($soloActivos ? ' WHERE activo = 1' : '') . ' ORDER BY orden, id';
+    return db()->query($sql)->fetchAll();
+}
+
+/* Colecciones en el orden en que aparecen en el catálogo */
+function colecciones(array $productos): array {
+    $c = [];
+    foreach ($productos as $p) $c[$p['coleccion']] = true;
+    return array_keys($c);
+}
+
+function catalogo_cambio(): void {
+    ajuste_set('catalogo_version', (string)time());
+    db()->exec("DELETE FROM cache WHERE clave LIKE 'pagina:%'");
+}
+
+/* ---------- página pública ---------- */
+function precio_txt(int $p): string { return $p > 0 ? cop($p) : 'Precio a consultar'; }
+
+function tarjeta_html(array $p): string {
+    $img = e($p['imagen']); $col = e($p['coleccion']); $nom = e($p['nombre']); $slug = e($p['slug']);
+    $src = is_file(MAHE_RAIZ . '/' . $p['imagen'] . '.webp')
+        ? '<source type="image/webp" srcset="' . $img . '-480.webp 480w, ' . $img . '.webp 1000w" sizes="(min-width: 1100px) 300px, (min-width: 600px) 45vw, 92vw">' : '';
+    return '<article class="prod" data-id="' . $slug . '" data-col="' . $col . '">' . "\n"
+        . '<div class="prod-img"><picture>' . $src . '<img decoding="async" src="' . $img . '.jpg" alt="' . $nom . ' – ' . $col . ', MAHE Floristería" loading="lazy" width="800" height="1000"></picture>'
+        . ($p['referencia'] ? '<span class="ref">Imagen de referencia</span>' : '') . "</div>\n"
+        . '<p class="prod-col">' . $col . "</p>\n"
+        . '<div class="prod-head"><h3>' . $nom . '</h3><span class="prod-price">' . e(precio_txt((int)$p['precio'])) . "</span></div>\n"
+        . ($p['descripcion'] !== '' ? '<p class="prod-desc">' . e($p['descripcion']) . "</p>\n" : '')
+        . '<button type="button" class="btn-add" data-add="' . $slug . '">Agregar a mi selección</button>' . "\n</article>\n";
+}
+
+function pagina_inicio(): string {
+    $tpl = (string)file_get_contents(MAHE_RAIZ . '/index.html');
+    $clave = 'pagina:' . filemtime(MAHE_RAIZ . '/index.html');
+    $hit = cache_get($clave);
+    if (is_string($hit)) return $hit;
+    $ps = productos_lista(true);
+    $pills = '<button type="button" class="pill on" data-filter="Todas">Todas</button>';
+    foreach (colecciones($ps) as $c) $pills .= '<button type="button" class="pill" data-filter="' . e($c) . '">' . e($c) . '</button>';
+    $grid = implode('', array_map('tarjeta_html', $ps));
+    $ver = ajuste_get('catalogo_version') ?? '1';
+    $html = preg_replace('/<!--CAT:PILLS-->.*?<!--\/CAT:PILLS-->/s', '<!--CAT:PILLS-->' . str_replace(['\\', '$'], ['\\\\', '\\$'], $pills) . '<!--/CAT:PILLS-->', $tpl, 1);
+    $html = preg_replace('/<!--CAT:GRID-->.*?<!--\/CAT:GRID-->/s', "<!--CAT:GRID-->\n" . str_replace(['\\', '$'], ['\\\\', '\\$'], $grid) . '<!--/CAT:GRID-->', $html, 1);
+    $html = preg_replace('/<span class="js-count">\d+<\/span>/', '<span class="js-count">' . count($ps) . '</span>', $html, 1);
+    $html = str_replace('src="js/productos.js"', 'src="js/productos.php?v=' . e($ver) . '"', $html);
+    cache_set($clave, $html, 86400 * 30);
+    return $html;
+}
+
+function productos_js(): string {
+    $o = [];
+    foreach (productos_lista(true) as $p) $o[$p['slug']] = ['n' => $p['nombre'], 'p' => (int)$p['precio'], 'img' => $p['imagen'] . '.jpg'];
+    return "/* Catálogo MAHE generado desde el panel */\nwindow.MAHE_PRODUCTOS=" . json_encode($o ?: new stdClass(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . ";\n";
+}
+
+/* ---------- fotos ---------- */
+function slug_de(string $txt): string {
+    $t = strtolower(trim(preg_replace('/[^A-Za-z0-9]+/', '-', iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $txt) ?: ''), '-'));
+    return substr($t !== '' ? $t : 'producto', 0, 60);
+}
+
+/* Recorta a 4:5, reduce y guarda JPG + WebP (1000 y 480). Devuelve la ruta base o lanza un error legible */
+function foto_guardar(array $f, string $slug): string {
+    $err = $f['error'] ?? UPLOAD_ERR_NO_FILE;
+    if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) throw new RuntimeException('La foto pesa demasiado para el servidor. Pruebe con una más liviana.');
+    if ($err !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) throw new RuntimeException('No se pudo recibir la foto. Intente de nuevo.');
+    if ($f['size'] > 15 * 1024 * 1024) throw new RuntimeException('La foto pesa más de 15 MB.');
+    if (!function_exists('imagecreatefromstring')) throw new RuntimeException('El servidor no tiene la extensión GD de PHP activa (cPanel › Select PHP Version › gd).');
+    $info = @getimagesize($f['tmp_name']);
+    if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) throw new RuntimeException('La foto debe ser JPG, PNG o WebP.');
+    if ($info[0] * $info[1] > 40000000) throw new RuntimeException('La foto tiene demasiados píxeles. Use una de menos de 40 megapíxeles.');
+    @ini_set('memory_limit', '256M');
+    $src = @imagecreatefromstring((string)file_get_contents($f['tmp_name']));
+    if (!$src) throw new RuntimeException('No se pudo leer la foto.');
+    if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
+        $o = (int)(@exif_read_data($f['tmp_name'])['Orientation'] ?? 1);
+        $rot = [3 => 180, 6 => -90, 8 => 90][$o] ?? 0;
+        if ($rot) { $r = imagerotate($src, $rot, 0); if ($r) { imagedestroy($src); $src = $r; } }
+    }
+    $w = imagesx($src); $h = imagesy($src);
+    if ($h / $w > 1.25) { $cw = $w; $ch = (int)round($w * 1.25); } else { $ch = $h; $cw = (int)round($h / 1.25); }
+    $x = (int)(($w - $cw) / 2); $y = (int)(($h - $ch) / 2);
+    $dir = MAHE_RAIZ . '/' . MAHE_DIR_FOTOS;
+    if (!is_dir($dir) && !@mkdir($dir, 0755, true)) throw new RuntimeException('No se pudo crear la carpeta ' . MAHE_DIR_FOTOS . '.');
+    $base = MAHE_DIR_FOTOS . '/' . $slug . '-' . bin2hex(random_bytes(3));
+    foreach ([[800, 1000, '.jpg'], [800, 1000, '.webp'], [480, 600, '-480.webp']] as [$tw, $th, $suf]) {
+        $dst = imagecreatetruecolor($tw, $th);
+        imagefill($dst, 0, 0, imagecolorallocate($dst, 255, 255, 255));
+        imagecopyresampled($dst, $src, 0, 0, $x, $y, $tw, $th, $cw, $ch);
+        $ruta = MAHE_RAIZ . '/' . $base . $suf;
+        $ok = str_ends_with($suf, '.jpg') ? imagejpeg($dst, $ruta, 84)
+            : (function_exists('imagewebp') ? imagewebp($dst, $ruta, 80) : true);
+        imagedestroy($dst);
+        if (!$ok) throw new RuntimeException('No se pudo guardar la foto en el servidor.');
+    }
+    imagedestroy($src);
+    return $base;
+}
+
+/* Borra solo fotos subidas desde el panel (nunca las originales de img/) */
+function foto_borrar(string $base): void {
+    if (!preg_match('#^' . preg_quote(MAHE_DIR_FOTOS, '#') . '/[a-z0-9-]+$#', $base)) return;
+    foreach (['.jpg', '.webp', '-480.webp'] as $suf) @unlink(MAHE_RAIZ . '/' . $base . $suf);
+}
