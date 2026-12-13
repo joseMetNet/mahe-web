@@ -5,6 +5,7 @@ require_once __DIR__ . '/bootstrap.php';
 
 const MAHE_RAIZ = __DIR__ . '/../..';
 const MAHE_DIR_FOTOS = 'img/productos';
+const MAHE_MAX_GALERIA = 8;
 
 function ajuste_get(string $clave): ?string {
     $st = db()->prepare('SELECT valor FROM ajustes WHERE clave = ?');
@@ -21,6 +22,10 @@ function catalogo_desde_html(): array {
     $html = (string)@file_get_contents(MAHE_RAIZ . '/index.html');
     if (!preg_match('/<!--CAT:GRID-->(.*?)<!--\/CAT:GRID-->/s', $html, $m)) return [];
     preg_match_all('/<article class="prod" data-id="([^"]+)" data-col="([^"]+)">(.*?)<\/article>/s', $m[1], $arts, PREG_SET_ORDER);
+    /* Fotos extra de la galería: vienen en js/productos.js (campo g) */
+    $js = (string)@file_get_contents(MAHE_RAIZ . '/js/productos.js');
+    $ini = strpos($js, '{'); $fin = strrpos($js, '}');
+    $pjs = ($ini !== false && $fin !== false) ? (json_decode(substr($js, $ini, $fin - $ini + 1), true) ?: []) : [];
     $out = [];
     foreach ($arts as $i => $a) {
         $c = $a[3];
@@ -35,6 +40,7 @@ function catalogo_desde_html(): array {
             'precio' => (int)preg_replace('/\D/', '', $pr[1] ?? '0'),
             'descripcion' => html_entity_decode($d[1] ?? '', ENT_QUOTES, 'UTF-8'),
             'imagen' => $img[1] ?? '',
+            'galeria' => !empty($pjs[$a[1]]['g']) ? json_encode(array_values($pjs[$a[1]]['g']), JSON_UNESCAPED_SLASHES) : null,
             'referencia' => str_contains($c, 'class="ref"') ? 1 : 0,
             'orden' => ($i + 1) * 10,
         ];
@@ -49,9 +55,9 @@ function catalogo_sembrar(): void {
     $pdo->beginTransaction();
     try {
         if (!(int)$pdo->query('SELECT COUNT(*) FROM productos')->fetchColumn()) {
-            $st = $pdo->prepare('INSERT INTO productos (slug, nombre, precio, descripcion, coleccion, imagen, referencia, activo, orden, creado) VALUES (?,?,?,?,?,?,?,1,?,?)');
+            $st = $pdo->prepare('INSERT INTO productos (slug, nombre, precio, descripcion, coleccion, imagen, galeria, referencia, activo, orden, creado) VALUES (?,?,?,?,?,?,?,?,1,?,?)');
             foreach (catalogo_desde_html() as $p) {
-                $st->execute([$p['slug'], $p['nombre'], $p['precio'], $p['descripcion'], $p['coleccion'], $p['imagen'], $p['referencia'], $p['orden'], ahora()]);
+                $st->execute([$p['slug'], $p['nombre'], $p['precio'], $p['descripcion'], $p['coleccion'], $p['imagen'], $p['galeria'], $p['referencia'], $p['orden'], ahora()]);
             }
         }
         ajuste_set('productos_cargados', ahora());
@@ -114,8 +120,17 @@ function pagina_inicio(): string {
 
 function productos_js(): string {
     $o = [];
-    foreach (productos_lista(true) as $p) $o[$p['slug']] = ['n' => $p['nombre'], 'p' => (int)$p['precio'], 'img' => $p['imagen'] . '.jpg'];
+    foreach (productos_lista(true) as $p) {
+        $o[$p['slug']] = ['n' => $p['nombre'], 'p' => (int)$p['precio'], 'img' => $p['imagen'] . '.jpg'];
+        if ($g = galeria_de($p)) $o[$p['slug']]['g'] = $g;
+    }
     return "/* Catálogo MAHE generado desde el panel */\nwindow.MAHE_PRODUCTOS=" . json_encode($o ?: new stdClass(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . ";\n";
+}
+
+/* Fotos extra del producto (rutas base sin extensión: base.webp y base-700.webp) */
+function galeria_de(array $p): array {
+    $g = json_decode((string)($p['galeria'] ?? ''), true);
+    return is_array($g) ? array_values(array_filter($g, 'is_string')) : [];
 }
 
 /* ---------- fotos ---------- */
@@ -126,22 +141,7 @@ function slug_de(string $txt): string {
 
 /* Recorta a 4:5, reduce y guarda JPG + WebP (1000 y 480). Devuelve la ruta base o lanza un error legible */
 function foto_guardar(array $f, string $slug): string {
-    $err = $f['error'] ?? UPLOAD_ERR_NO_FILE;
-    if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) throw new RuntimeException('La foto pesa demasiado para el servidor. Pruebe con una más liviana.');
-    if ($err !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) throw new RuntimeException('No se pudo recibir la foto. Intente de nuevo.');
-    if ($f['size'] > 15 * 1024 * 1024) throw new RuntimeException('La foto pesa más de 15 MB.');
-    if (!function_exists('imagecreatefromstring')) throw new RuntimeException('El servidor no tiene la extensión GD de PHP activa (cPanel › Select PHP Version › gd).');
-    $info = @getimagesize($f['tmp_name']);
-    if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) throw new RuntimeException('La foto debe ser JPG, PNG o WebP.');
-    if ($info[0] * $info[1] > 40000000) throw new RuntimeException('La foto tiene demasiados píxeles. Use una de menos de 40 megapíxeles.');
-    @ini_set('memory_limit', '256M');
-    $src = @imagecreatefromstring((string)file_get_contents($f['tmp_name']));
-    if (!$src) throw new RuntimeException('No se pudo leer la foto.');
-    if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
-        $o = (int)(@exif_read_data($f['tmp_name'])['Orientation'] ?? 1);
-        $rot = [3 => 180, 6 => -90, 8 => 90][$o] ?? 0;
-        if ($rot) { $r = imagerotate($src, $rot, 0); if ($r) { imagedestroy($src); $src = $r; } }
-    }
+    $src = foto_abrir($f);
     $w = imagesx($src); $h = imagesy($src);
     if ($h / $w > 1.25) { $cw = $w; $ch = (int)round($w * 1.25); } else { $ch = $h; $cw = (int)round($h / 1.25); }
     $x = (int)(($w - $cw) / 2); $y = (int)(($h - $ch) / 2);
@@ -162,8 +162,49 @@ function foto_guardar(array $f, string $slug): string {
     return $base;
 }
 
+/* Abre y endereza una foto subida; devuelve la imagen GD o lanza un error legible */
+function foto_abrir(array $f) {
+    $err = $f['error'] ?? UPLOAD_ERR_NO_FILE;
+    if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) throw new RuntimeException('Una foto pesa demasiado para el servidor. Pruebe con una más liviana.');
+    if ($err !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) throw new RuntimeException('No se pudo recibir una foto. Intente de nuevo.');
+    if ($f['size'] > 15 * 1024 * 1024) throw new RuntimeException('Una foto pesa más de 15 MB.');
+    if (!function_exists('imagecreatefromstring')) throw new RuntimeException('El servidor no tiene la extensión GD de PHP activa (cPanel › Select PHP Version › gd).');
+    $info = @getimagesize($f['tmp_name']);
+    if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) throw new RuntimeException('Las fotos deben ser JPG, PNG o WebP.');
+    if ($info[0] * $info[1] > 40000000) throw new RuntimeException('Una foto tiene demasiados píxeles. Use fotos de menos de 40 megapíxeles.');
+    @ini_set('memory_limit', '256M');
+    $src = @imagecreatefromstring((string)file_get_contents($f['tmp_name']));
+    if (!$src) throw new RuntimeException('No se pudo leer una de las fotos.');
+    if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
+        $o = (int)(@exif_read_data($f['tmp_name'])['Orientation'] ?? 1);
+        $rot = [3 => 180, 6 => -90, 8 => 90][$o] ?? 0;
+        if ($rot) { $r = imagerotate($src, $rot, 0); if ($r) { imagedestroy($src); $src = $r; } }
+    }
+    return $src;
+}
+
+/* Foto extra para el visor: sin recortar, WebP de 1400 y 700 px por el lado largo */
+function foto_galeria_guardar(array $f, string $slug): string {
+    if (!function_exists('imagewebp')) throw new RuntimeException('El servidor no tiene soporte WebP en GD (cPanel › Select PHP Version).');
+    $src = foto_abrir($f);
+    $w = imagesx($src); $h = imagesy($src);
+    $dir = MAHE_RAIZ . '/' . MAHE_DIR_FOTOS;
+    if (!is_dir($dir) && !@mkdir($dir, 0755, true)) throw new RuntimeException('No se pudo crear la carpeta ' . MAHE_DIR_FOTOS . '.');
+    $base = MAHE_DIR_FOTOS . '/' . $slug . '-g' . bin2hex(random_bytes(3));
+    foreach ([[1400, ''], [700, '-700']] as [$lim, $suf]) {
+        $k = min(1, $lim / max($w, $h)); $tw = max(1, (int)round($w * $k)); $th = max(1, (int)round($h * $k));
+        $dst = imagecreatetruecolor($tw, $th);
+        imagecopyresampled($dst, $src, 0, 0, 0, 0, $tw, $th, $w, $h);
+        $ok = imagewebp($dst, MAHE_RAIZ . '/' . $base . $suf . '.webp', 80);
+        imagedestroy($dst);
+        if (!$ok) throw new RuntimeException('No se pudo guardar la foto en el servidor.');
+    }
+    imagedestroy($src);
+    return $base;
+}
+
 /* Borra solo fotos subidas desde el panel (nunca las originales de img/) */
 function foto_borrar(string $base): void {
     if (!preg_match('#^' . preg_quote(MAHE_DIR_FOTOS, '#') . '/[a-z0-9-]+$#', $base)) return;
-    foreach (['.jpg', '.webp', '-480.webp'] as $suf) @unlink(MAHE_RAIZ . '/' . $base . $suf);
+    foreach (['.jpg', '.webp', '-480.webp', '-700.webp'] as $suf) @unlink(MAHE_RAIZ . '/' . $base . $suf);
 }

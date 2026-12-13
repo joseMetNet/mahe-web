@@ -87,6 +87,7 @@ function mahe_migrar(PDO $pdo): void {
         descripcion VARCHAR(300) NOT NULL DEFAULT '',
         coleccion VARCHAR(60) NOT NULL,
         imagen VARCHAR(160) NOT NULL DEFAULT '',
+        galeria TEXT NULL,
         referencia TINYINT(1) NOT NULL DEFAULT 0,
         activo TINYINT(1) NOT NULL DEFAULT 1,
         orden INT NOT NULL DEFAULT 0,
@@ -94,6 +95,7 @@ function mahe_migrar(PDO $pdo): void {
         actualizado DATETIME NULL,
         INDEX (activo, orden)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    if (!$pdo->query("SHOW COLUMNS FROM productos LIKE 'galeria'")->fetch()) $pdo->exec('ALTER TABLE productos ADD COLUMN galeria TEXT NULL AFTER imagen');
     $pdo->exec("CREATE TABLE IF NOT EXISTS ajustes (
         clave VARCHAR(60) PRIMARY KEY,
         valor TEXT NOT NULL

@@ -34,4 +34,27 @@
     };
     lector.readAsDataURL(f);
   });
+  // Productos: fotos extra reducidas en el navegador antes de subir (varias a la vez)
+  var fotos = document.querySelector('.js-fotos');
+  if (fotos) fotos.addEventListener('change', function () {
+    var lista = Array.prototype.slice.call(fotos.files || []), listas = [], pend = lista.length;
+    if (!pend || typeof DataTransfer === 'undefined') return;
+    lista.forEach(function (f, i) {
+      if (!/^image\//.test(f.type) || f.size < 1500000) { listas[i] = f; if (!--pend) fin(); return; }
+      var lector = new FileReader();
+      lector.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var max = 2000, k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+          c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          c.toBlob(function (b) { listas[i] = b ? new File([b], (f.name || 'foto').replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : f; if (!--pend) fin(); }, 'image/jpeg', 0.9);
+        };
+        img.onerror = function () { listas[i] = f; if (!--pend) fin(); };
+        img.src = lector.result;
+      };
+      lector.readAsDataURL(f);
+    });
+    function fin() { var dt = new DataTransfer(); listas.forEach(function (f) { if (f) dt.items.add(f); }); fotos.files = dt.files; }
+  });
 })();

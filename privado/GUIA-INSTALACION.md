@@ -14,7 +14,7 @@ El zip trae:
 
 cPanel → **MultiPHP Manager** (o «Select PHP Version») → elija **PHP 8.1 o superior** (ideal 8.2 / 8.3) para floristeriamahe.com.
 Verifique que estén activas las extensiones **pdo_mysql**, **curl**, **openssl**, **mbstring**, **gd** y **exif** (normalmente vienen activas; `gd` es la que procesa las fotos de los productos).
-En la pestaña **Options** de «Select PHP Version» suba `upload_max_filesize` y `post_max_size` a **16M** (el panel reduce las fotos grandes antes de subirlas, pero así no hay sorpresas).
+En la pestaña **Options** de «Select PHP Version» suba `upload_max_filesize` a **16M** y `post_max_size` a **32M** (el panel reduce las fotos grandes antes de subirlas, pero así no hay sorpresas).
 
 ## 2. Base de datos
 
@@ -64,6 +64,7 @@ Este buzón es el que **envía** el aviso; el aviso **llega** a los correos que 
 
 - La primera vez que se abre la página o el panel, los productos de la web se copian solos a la base de datos. Desde ahí, **el catálogo se maneja solo desde el panel**.
 - **Nuevo producto**: nombre, precio (0 = «Precio a consultar»), colección (puede crear una nueva), descripción corta y foto. La foto se recorta sola en vertical 4:5 y se guarda en JPG y WebP en `img/productos/`.
+- **Más fotos**: cada producto puede tener hasta 8 fotos extra (sin recorte). En la página, al hacer clic en la foto del producto se abre un visor grande y las demás se ven deslizando a la derecha. Para quitar una, marque «Quitar» y guarde.
 - **Visible / Oculto**: un clic en la lista. Ideal para productos de temporada (Navidad, Amor y amistad): se ocultan sin perderlos.
 - **Flechas ↑ ↓**: cambian el orden dentro de la colección. Las colecciones aparecen en la página en el orden de sus productos.
 - **Eliminar**: borra el producto y sus fotos subidas. No se puede deshacer.

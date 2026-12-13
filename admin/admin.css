@@ -91,3 +91,10 @@ code{background:var(--marfil);padding:1px 6px;border-radius:6px}
 .vista-n span{font-family:'DM Sans',sans-serif;font-size:14px;color:var(--verde);white-space:nowrap}
 .peligro{border-color:var(--rojo);color:var(--rojo)}
 [hidden]{display:none!important}
+
+/* Productos: galería de fotos extra */
+.galeria{border:1px solid #e2dccf;border-radius:8px;padding:12px 14px;margin:0;display:flex;flex-direction:column;gap:10px}
+.galeria legend{font-weight:600;padding:0 6px}
+.gal-lista{display:flex;flex-wrap:wrap;gap:10px}
+.gal-item{display:flex!important;flex-direction:column;gap:4px;font-size:13px}
+.gal-item img{width:120px;height:150px;object-fit:cover;border-radius:6px;background:#eee}

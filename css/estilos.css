@@ -183,3 +183,31 @@ picture{display:contents}
 .acepto a{color:var(--verde)}
 .acepto.err{color:#b3261e}
 .hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
+
+/* Visor de fotos */
+.prod-img[role=button]{cursor:zoom-in}
+.prod-img[role=button] img{transition:transform .5s ease}
+.prod-img[role=button]:hover img{transform:scale(1.03)}
+.prod-img:focus-visible{outline:2px solid #302d2b;outline-offset:3px}
+.prod-fotos{position:absolute;right:10px;top:10px;background:rgba(48,45,43,.75);color:#fff;font-size:11px;letter-spacing:.02em;padding:5px 9px;border-radius:999px;pointer-events:none}
+.lb{position:fixed;inset:0;z-index:80;background:rgba(28,26,25,.97);display:flex;flex-direction:column;color:#fff}
+.lb[hidden]{display:none}
+.lb-top{display:flex;align-items:center;gap:14px;padding:14px 18px}
+.lb-tit{flex:1;margin:0;font-size:15px}
+.lb-n{font-size:13px;opacity:.85;font-variant-numeric:tabular-nums}
+.lb-x{background:none;border:0;color:#fff;font-size:36px;line-height:1;cursor:pointer;padding:0 6px}
+.lb-track{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.lb-track::-webkit-scrollbar{display:none}
+.lb-slide{flex:0 0 100%;scroll-snap-align:center;margin:0;display:flex;align-items:center;justify-content:center;padding:0 12px;min-height:0}
+.lb-slide img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:4px}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(243,239,230,.92);color:#302d2b;font-size:30px;line-height:1;cursor:pointer}
+.lb-nav[hidden]{display:none}
+.lb-prev{left:16px}
+.lb-next{right:16px}
+.lb-dots{display:flex;justify-content:center;gap:7px;padding:12px 0 4px}
+.lb-dots[hidden]{display:none}
+.lb-dots span{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}
+.lb-dots span.on{background:#fff}
+.lb-pie{display:flex;justify-content:center;padding:10px 18px 18px}
+.lb-add{max-width:320px;background:#f3efe6;color:#302d2b}
+@media (max-width:700px){.lb-nav{display:none}.lb-slide{padding:0}}

@@ -152,5 +152,77 @@
   $('.js-menos').addEventListener('click', function () { tper = Math.max(10, tper - 1); pintarTaller(); });
   $('.js-tfecha').addEventListener('input', pintarTaller);
 
+  // Visor de fotos: clic en la foto abre un popup; si hay varias, se pasan deslizando a la derecha
+  var lb = null, lbFotos = [], lbId = null, lbAntes = null;
+  function el(t, c, txt) { var e = document.createElement(t); if (c) e.className = c; if (txt) e.textContent = txt; return e; }
+  function fotosDe(card) {
+    var id = card.getAttribute('data-id'), img = $('.prod-img img', card), src = $('.prod-img source', card);
+    var lista = [{ srcset: src ? src.getAttribute('srcset') : '', src: img ? img.getAttribute('src') : '', alt: img ? img.alt : '' }];
+    ((P[id] && P[id].g) || []).forEach(function (b, i) { lista.push({ srcset: b + '-700.webp 700w, ' + b + '.webp 1400w', src: b + '.webp', alt: (P[id].n || '') + ' – foto ' + (i + 2) }); });
+    return lista;
+  }
+  function lbCrear() {
+    lb = el('div', 'lb'); lb.hidden = true; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true');
+    var top = el('div', 'lb-top'), tit = el('p', 'lb-tit'), n = el('span', 'lb-n'), x = el('button', 'lb-x', '×');
+    x.type = 'button'; x.setAttribute('aria-label', 'Cerrar'); top.append(tit, n, x);
+    var track = el('div', 'lb-track'); track.tabIndex = -1;
+    var prev = el('button', 'lb-nav lb-prev', '‹'), next = el('button', 'lb-nav lb-next', '›');
+    prev.type = 'button'; next.type = 'button';
+    prev.setAttribute('aria-label', 'Foto anterior'); next.setAttribute('aria-label', 'Foto siguiente');
+    var dots = el('div', 'lb-dots'), pie = el('div', 'lb-pie'), add = el('button', 'btn-add lb-add', 'Agregar a mi selección');
+    add.type = 'button'; pie.append(add);
+    lb.append(top, track, prev, next, dots, pie);
+    document.body.append(lb);
+    x.addEventListener('click', lbCerrar);
+    lb.addEventListener('click', function (e) { if (e.target === lb || e.target.classList.contains('lb-slide')) lbCerrar(); });
+    prev.addEventListener('click', function () { lbIr(lbActual() - 1); });
+    next.addEventListener('click', function () { lbIr(lbActual() + 1); });
+    add.addEventListener('click', function () { var b = $('.prod[data-id="' + lbId + '"] [data-add]'); if (b) b.click(); add.textContent = 'Agregado a tu selección ✓'; });
+    var t = null;
+    track.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(lbPintar, 60); }, { passive: true });
+    document.addEventListener('keydown', function (e) {
+      if (lb.hidden) return;
+      if (e.key === 'Escape') lbCerrar();
+      else if (e.key === 'ArrowRight') lbIr(lbActual() + 1);
+      else if (e.key === 'ArrowLeft') lbIr(lbActual() - 1);
+    });
+  }
+  function lbActual() { var t = $('.lb-track', lb); return Math.round(t.scrollLeft / Math.max(1, t.clientWidth)); }
+  function lbIr(i) { var t = $('.lb-track', lb); i = Math.max(0, Math.min(lbFotos.length - 1, i)); t.scrollTo({ left: i * t.clientWidth, behavior: 'smooth' }); }
+  function lbPintar() {
+    var i = lbActual(), varias = lbFotos.length > 1;
+    $('.lb-n', lb).textContent = varias ? (i + 1) + ' / ' + lbFotos.length : '';
+    $('.lb-prev', lb).hidden = !varias || i === 0;
+    $('.lb-next', lb).hidden = !varias || i === lbFotos.length - 1;
+    $$('.lb-dots span', lb).forEach(function (d, k) { d.classList.toggle('on', k === i); });
+  }
+  function lbAbrir(card) {
+    if (!lb) lbCrear();
+    lbId = card.getAttribute('data-id'); lbFotos = fotosDe(card); lbAntes = document.activeElement;
+    var p = P[lbId] || {}, track = $('.lb-track', lb), dots = $('.lb-dots', lb);
+    $('.lb-tit', lb).textContent = (p.n || '') + ' · ' + (p.p ? fmt(p.p) : 'Precio a consultar');
+    $('.lb-add', lb).textContent = 'Agregar a mi selección';
+    track.replaceChildren(); dots.replaceChildren(); dots.hidden = lbFotos.length < 2;
+    lbFotos.forEach(function (f, k) {
+      var fig = el('figure', 'lb-slide'), im = el('img');
+      if (f.srcset) { im.sizes = '(min-width: 900px) 70vw, 100vw'; im.srcset = f.srcset; }
+      im.src = f.src; im.alt = f.alt; im.decoding = 'async'; if (k > 1) im.loading = 'lazy';
+      fig.append(im); track.append(fig); dots.append(el('span'));
+    });
+    lb.setAttribute('aria-label', 'Fotos de ' + (p.n || 'producto'));
+    lb.hidden = false; document.body.style.overflow = 'hidden'; track.scrollLeft = 0; lbPintar();
+    $('.lb-x', lb).focus();
+  }
+  function lbCerrar() { lb.hidden = true; document.body.style.overflow = ''; if (lbAntes) lbAntes.focus(); }
+  $$('.prod').forEach(function (card) {
+    var caja = $('.prod-img', card); if (!caja) return;
+    var id = card.getAttribute('data-id'), extra = (P[id] && P[id].g) ? P[id].g.length : 0;
+    caja.tabIndex = 0; caja.setAttribute('role', 'button');
+    caja.setAttribute('aria-label', 'Ver ' + (extra ? (extra + 1) + ' fotos' : 'la foto') + ' de ' + ((P[id] && P[id].n) || 'este producto'));
+    if (extra) caja.append(el('span', 'prod-fotos', (extra + 1) + ' fotos'));
+    caja.addEventListener('click', function () { lbAbrir(card); });
+    caja.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); lbAbrir(card); } });
+  });
+
   pintar(); pintarTaller();
 })();
