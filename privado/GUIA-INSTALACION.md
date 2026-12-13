@@ -64,11 +64,16 @@ Este buzón es el que **envía** el aviso; el aviso **llega** a los correos que 
 
 - La primera vez que se abre la página o el panel, los productos de la web se copian solos a la base de datos. Desde ahí, **el catálogo se maneja solo desde el panel**.
 - **Nuevo producto**: nombre, precio (0 = «Precio a consultar»), colección (puede crear una nueva), descripción corta y foto. La foto se recorta sola en vertical 4:5 y se guarda en JPG y WebP en `img/productos/`.
+- **Tamaños** (opcional): marque «Este producto tiene tamaños» solo en los productos cuyo precio cambia según la cantidad de rosas u otra opción, y escriba cada tamaño con su precio (mínimo dos). El precio general queda inhabilitado y la página muestra por defecto el tamaño más barato. Si no se marca, se cobra el precio general.
 - **Más fotos**: cada producto puede tener hasta 8 fotos extra (sin recorte). En la página, al hacer clic en la foto del producto se abre un visor grande y las demás se ven deslizando a la derecha. Para quitar una, marque «Quitar» y guarde.
 - **Visible / Oculto**: un clic en la lista. Ideal para productos de temporada (Navidad, Amor y amistad): se ocultan sin perderlos.
 - **Flechas ↑ ↓**: cambian el orden dentro de la colección. Las colecciones aparecen en la página en el orden de sus productos.
 - **Eliminar**: borra el producto y sus fotos subidas. No se puede deshacer.
 - La carpeta `img/productos/` debe poder escribirse (permisos 755, que es lo normal en cPanel).
+
+## 7c. Métricas
+
+En **Métricas** puede ver 7, 30 o 90 días, o elegir un rango con **Desde / Hasta** y tocar **Filtrar**. Si el rango pasa de tres meses, las gráficas se agrupan por mes.
 
 ## 8. Métricas de Google Analytics en el panel (opcional, gratis)
 
