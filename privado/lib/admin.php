@@ -51,6 +51,8 @@ function cabecera(string $titulo, string $activo = ''): void {
     if ($u) {
         echo '<header class="top"><a href="index.php" class="marca"><img src="/img/logo-mahe-168.webp" alt="MAHE" width="84" height="58"><span>Panel</span></a><nav>';
         foreach ($nav as $href => $txt) echo '<a href="' . $href . '"' . ($activo === $href ? ' class="on" aria-current="page"' : '') . '>' . $txt . '</a>';
+        /* Módulos que aún no existen: se ven apagados y no hacen nada (ideas para el cliente) */
+        foreach (['Inventarios', 'Personal', 'Reseñas de clientes'] as $txt) echo '<span class="prox" aria-disabled="true" title="Próximamente">' . $txt . '</span>';
         echo '</nav><form method="post" action="salir.php" class="salir">' . csrf_campo() . '<button type="submit">Salir</button></form></header>';
     }
     echo '<main class="wrap">';
