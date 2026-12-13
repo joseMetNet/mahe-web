@@ -113,7 +113,7 @@ function pagina_inicio(): string {
     $html = preg_replace('/<!--CAT:PILLS-->.*?<!--\/CAT:PILLS-->/s', '<!--CAT:PILLS-->' . str_replace(['\\', '$'], ['\\\\', '\\$'], $pills) . '<!--/CAT:PILLS-->', $tpl, 1);
     $html = preg_replace('/<!--CAT:GRID-->.*?<!--\/CAT:GRID-->/s', "<!--CAT:GRID-->\n" . str_replace(['\\', '$'], ['\\\\', '\\$'], $grid) . '<!--/CAT:GRID-->', $html, 1);
     $html = preg_replace('/<span class="js-count">\d+<\/span>/', '<span class="js-count">' . count($ps) . '</span>', $html, 1);
-    $html = str_replace('src="js/productos.js"', 'src="js/productos.php?v=' . e($ver) . '"', $html);
+    $html = preg_replace('#src="js/productos\.js(\?v=[^"]*)?"#', 'src="js/productos.php?v=' . e($ver) . '"', $html, 1);
     cache_set($clave, $html, 86400 * 30);
     return $html;
 }
