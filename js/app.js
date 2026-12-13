@@ -218,7 +218,8 @@
     var caja = $('.prod-img', card); if (!caja) return;
     var id = card.getAttribute('data-id'), extra = (P[id] && P[id].g) ? P[id].g.length : 0;
     caja.tabIndex = 0; caja.setAttribute('role', 'button');
-    caja.setAttribute('aria-label', 'Ver ' + (extra ? (extra + 1) + ' fotos' : 'la foto') + ' de ' + ((P[id] && P[id].n) || 'este producto'));
+    var ref = $('.ref', caja);
+    caja.setAttribute('aria-label', 'Ver ' + (extra ? (extra + 1) + ' fotos' : 'la foto') + ' de ' + ((P[id] && P[id].n) || 'este producto') + (ref ? ' · ' + ref.textContent : ''));
     if (extra) caja.append(el('span', 'prod-fotos', (extra + 1) + ' fotos'));
     caja.addEventListener('click', function () { lbAbrir(card); });
     caja.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); lbAbrir(card); } });
