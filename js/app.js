@@ -148,6 +148,14 @@
   });
   $('.js-anon').addEventListener('change', pintar);
 
+  // Video del inicio: quieto si la persona pidió menos movimiento o ahorro de datos
+  var hv = $('.js-hero-video');
+  if (hv) {
+    var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
+    if (quieto) { hv.removeAttribute('autoplay'); hv.pause(); hv.preload = 'none'; }
+    else { var p = hv.play(); if (p && p.catch) p.catch(function () {}); }
+  }
+
   // Celular: abrir directamente la app de WhatsApp (y si no está instalada, WhatsApp web)
   if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
     document.addEventListener('click', function (e) {

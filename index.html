@@ -15,9 +15,10 @@
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png?v=2">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="img/inicio-video.webp" as="image" fetchpriority="high">
 <link rel="preload" href="fonts/dmsans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/estilos.css?v=20261213o">
+<link rel="stylesheet" href="css/estilos.css?v=20261214a">
 <script src="js/analytics.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Florist", "name": "MAHE Floristería", "alternateName": "Arte Decoración Mahe Floristería", "slogan": "El arte de crear con flores", "foundingDate": "1998", "telephone": "+57 310 383 8597", "email": "Mahefloristeria@gmail.com", "url": "https://mahe-web-ten.vercel.app/", "image": "https://mahe-web-ten.vercel.app/img/og-mahe.jpg", "logo": "https://mahe-web-ten.vercel.app/img/logo-mahe.png", "priceRange": "$40.000 - $500.000", "address": {"@type": "PostalAddress", "streetAddress": "Av. Santander (Cra. 23) #51-62, Ed. Cerros del Carretero", "addressLocality": "Manizales", "addressRegion": "Caldas", "addressCountry": "CO"}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "08:00", "closes": "18:00"}], "areaServed": ["Manizales", "Villamaría", "Neira", "Chinchiná"], "sameAs": ["https://www.instagram.com/floristeriamahe/"]}</script>
 </head>
@@ -31,7 +32,10 @@
 <button type="button" class="btn-outline js-abrir head-sel"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Mi selección (<span class="js-n">0</span>)</span></button>
 </header>
 <main id="inicio">
-<section class="hero wrap">
+<section class="hero hero-cine" aria-label="Inicio">
+<video class="hero-video js-hero-video" autoplay muted loop playsinline preload="auto" poster="img/inicio-video.webp" aria-hidden="true" tabindex="-1"><source src="vid/inicio.webm" type="video/webm"><source src="vid/inicio.mp4" type="video/mp4"></video>
+<div class="hero-velo" aria-hidden="true"></div>
+<div class="wrap hero-cine-in">
 <div class="hero-txt">
 <p class="eyebrow">MAHE · Atelier floral · Manizales, desde 1998</p>
 <h1>El arte de transformar las flores en <i>emociones</i>.</h1>
@@ -39,7 +43,8 @@
 <div class="btns"><a href="#catalogo" class="btn">Ver catálogo</a><a class="btn-outline js-wa-hola" href="#" target="_blank" rel="noopener"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 9.5c.3 1.9 1.8 3.8 3.9 4.6l1.2-1.1 1.9.8-.3 1.7c-3.8.3-7.6-3.4-7.3-7.2l1.7-.3.8 1.9z"/></svg>Asesoría por WhatsApp</a></div>
 <div class="stats"><span><b>4,8 ★</b>55 opiniones en Google</span><span><b>1998</b>tres décadas de oficio</span><span><b>1 año</b>duran las preservadas</span></div>
 </div>
-<div class="hero-img"><picture><source type="image/webp" srcset="img/majestuoso-480.webp 480w, img/majestuoso.webp 1000w" sizes="(min-width: 900px) 45vw, 92vw"><img fetchpriority="high" decoding="async" src="img/majestuoso.jpg" alt="Majestuoso, rosas preservadas MAHE" class="hero-main" width="800" height="1000"></picture><picture><source type="image/webp" srcset="img/aura-detalle-480.webp 480w, img/aura-detalle.webp 1000w" sizes="(min-width: 900px) 22vw, 46vw"><img src="img/aura-detalle.jpg" alt="" class="hero-mini" width="400" height="400"></picture><span class="hero-cap">Majestuoso · Permanece 2026</span></div>
+</div>
+<a class="hero-bajar" href="#colecciones" aria-label="Ver colecciones"><span></span></a>
 </section>
 <section class="quote"><p>Cada flor tiene una historia. Cada creación, una intención.</p></section>
 <section id="colecciones" class="wrap section">
@@ -522,7 +527,7 @@
 <p class="small center">Se abre WhatsApp con tu pedido escrito. Solo tienes que enviarlo.</p>
 </div>
 </aside></div>
-<script src="js/productos.js?v=20261213o" defer></script>
-<script src="js/app.js?v=20261213o" defer></script>
+<script src="js/productos.js?v=20261214a" defer></script>
+<script src="js/app.js?v=20261214a" defer></script>
 </body>
 </html>
